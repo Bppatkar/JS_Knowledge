@@ -3122,7 +3122,7 @@ For non-negative weighted shortest paths.
 - **LC 1971 — Find if Path Exists in Graph** ✅
 - **LC 797 - All Paths from Source to Target** ✅
 - **LC 332 — Reconstruct Itinerary** ✅
-- **Detect Cycle in an Undirected Connected Graph (DFS)** ✅
+- **Detect Cycle in an Undirected Connected Graph (DFS)** ✅ -**Topological Sort (DFS)** ✅ -**Topological Sort (BFS) [Kahn's Algorithm]** ✅
 - **LC 200 — Number of Islands**
 - **LC 733 — Flood Fill**
 - **LC 994 — Rotting Oranges**

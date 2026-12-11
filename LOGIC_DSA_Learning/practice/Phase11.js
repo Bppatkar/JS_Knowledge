@@ -443,3 +443,230 @@ var findItinerary = function (tickets) {
 ///* - Inputs are expected to be well-formed arrays of two-item arrays; no explicit validation is performed.
 ///* - Self-loops or malformed inputs can lead to unexpected results because no guards are present.
 */
+
+function hasCycle(edges) {
+  //? Parent means the node we are coming from,
+  //? we need to just check if the neighbor is visited and parent is not the same as the neighbor, then we have found a cycle.
+
+  let graph = {};
+
+  for (let [u, v] of edges) {
+    if (!graph[u]) graph[u] = [];
+    if (!graph[v]) graph[v] = [];
+    graph[u].push(v);
+    graph[v].push(u);
+  }
+
+  let visited = new Set();
+
+  const dfs = (curr, parent) => {
+
+    visited.add(curr);
+
+    for (let neighbor of graph[curr] || []) {
+      // node is node visited
+      if (!visited.has(neighbor)) {
+        return dfs(neighbor, curr);
+
+        // now condition check here that node is visited so we came in else if
+      } else if (neighbor !== parent) { // if neighbor is visited and neighbor does not have same parent as curr, then we have found a cycle
+        return true;
+      }
+    }
+    return false; // if we have visited all neighbors and did not find a cycle, then return false
+  }
+
+  return dfs(0, -1); // Start DFS from node 0 with no parent (-1) we can use null or undefined as well, but -1 is a good choice because it is not a valid node in the graph.
+}
+
+//! Topological Sort
+//? Topological Sort ek aisa tarika hai jisse hum Directed Acyclic Graph (DAG) ke nodes ko ek linear order mein arrange karte hain, jahan agar node A se B par ek arrow (A -> B) jaata hai, toh A hamesha B se pehle aayega. Iska simple matlab hai dependencies ko sahi order mein lagana (jaise pehle socks pehenna, phir shoes)
+// our example is like - agar hame react js seekhna hai toh hame pehle javascript seekhna hoga, agar next js seekhna hai toh hame pehle react js seekhna hoga,agar typescript seekhna hai toh hame pehle javascript seekhna hoga. bas yahi hai
+
+// ! Uses
+//* Iska main use task scheduling, dependency resolution, aur course prerequisite problems mein hota hai.Topological sort sirf directed acyclic graphs(DAGs) ke liye hi possible hai, kyunki agar graph mein cycle ho to linear order nahi banaya ja sakta.
+
+/*
+Important Rules (Zaroori Baatein)
+
+• Sirf DAG par kaam karta hai. Graph mein arrows (directed edges) hone chahiye aur koi cycle (loop) nahi honi chahiye.
+• Multiple answers ho sakte hain. Ek hi graph ke ek se zyada valid topological orders ban sakte hain.
+• Real-life use. Course prerequisites, task scheduling, aur code build systems mein iska use hota ha
+*/
+
+//! There is 2 approaches to do topological sort -
+// 1. DFS based approach
+// 2. BFS based approach (Kahn's Algorithm)
+
+/*
+Generally when we see question we have a adjacency list ok, so let me teach u how to read it and how to make a graph from it, so that we can understand the question easily and we can solve it easily.
+
+let's say we have a graph like this -
+const adj =[
+[],          // 0
+[],          // 1
+[3],         // 2 -> 3
+[1],         // 3 -> 1
+[0, 1]       // 4 -> 0,1
+[0, 2]       // 5 -> 0,2
+];
+
+[
+///! graph ki dependencies (shartein): bas yahi smjh lo aise hi smjhna padta hai
+
+5 -> 0 aur 5 -> 2 (Matlab: 5 pehle, fir 0 aur 2)
+2 -> 3 (Matlab: 2 pehle, fir 3)
+3 -> 1 (Matlab: 3 pehle, fir 1)
+4 -> 0 aur 4 -> 1 (Matlab: 4 pehle, fir 0 aur 1)
+]
+
+this is a adjacency list representation of a directed graph mtlb wo direction de rha hai na to kaise padhte hai isko
+0 kisi se connected nahi hai
+1 kisi se connected nahi hai
+2 connect hai 3 se
+3 connect hai 1 se
+ab 4 connect hai 0 aur 1 se
+5 connect hai 0 aur 2 se
+
+aise starting s count krte hue aate hai to agar ham ek graph banaye to wo kuch is tarah dikhega -
+
+                    4
+                 /   \
+                /     \
+               /       \
+              0         \
+    5                   1
+     \                 ^
+      \               /
+       \             /
+        \           /
+         2  ----->  3
+
+5 , 0 s connect hai imagine kr lo main draw nhi kr pa rha hun ok
+dhyan s smjho ki - 5 se 2arrow hai ek 0 ki taraf or ek 2 ki taraf,
+2 se 3 ki taraf arrow hai,
+3 se 1 ki taraf arrow hai,
+4 se 0 aur 1 dono ki taraf arrow hai,
+ so ye directed graph hai aur isme cycle bhi hai, because agar hum 4 s start krke dekhe to 4 → 0 → 2 → 3 → 1 → 4 wapas aa gaye, so ye cycle hai.
+ 
+=============================
+DFS means - hme ek node se start krke uske jitne depth ho ske depth tk jana hota hai and fir backtrack krna hota hai
+
+agar ham topological sort intutive tareeke s lagaye to ham 5 se suru krege to agar ham 0 par jaye to 0 nahi aa skta qki topological sort mein hmne padha ki jis taraf arrow ho wo aage aata hai (A-->B , means A comes before B in topological sort) to 0 ke aage 4 hai or 4 connect hai 0 se means 4 aage aayega to abhi tk hamare pass h total ye h => [5, 4 , 0]
+
+ab aage badhe to 4 ke bad 1 hai to = [5, 4 , 0, 1]
+fir 1 ke bad 3 hai but arrow hai 1 <-- 3 , means 3 aage aayega  to = [5, 4, 0, 3, 1]
+ab aage 2 hai 3 k bad, but arrow 2 --> 3 , means 2 aage aayega to = [5, 4, 0, 2, 3, 1]
+
+
+Bas yahi hame program mein banana hai
+///! Trick ye hai ki ya basic fundamental bhi bol skte hai -
+phle ham poora graph ko traverse krke uske jitne depth ho paye tb tk jayege fir jab backtrack hoga tb hm push krege ya store krege
+
+isse ye hoga ki hme topological order mil jayega mtlb kis node k phle konsa node aayega ya aana chahiye wo mil jayega
+*/
+
+
+//* DFS based approach
+//! Q- Given a directed acyclic graph (DAG) with n vertices and adjacency list adj, return any topological ordering of the vertices.
+
+/* 
+Example 1:
+Input: n = 3, adj = [[1],[2], []], Output: [0,1,2]
+Explanation: The graph is 0 → 1 → 2. A valid topological ordering is [0, 1, 2].
+Visual representation of the graph:
+0 → 1 → 2  [Node 2 ke paas koi padosi nahi hai []]
+
+Example 2:
+Input: n = 4, adj = [[1,2],[3],[3],[]], Output: [0,1,2,3] or [0,2,1,3]
+Explanation: The graph is 0 → 1 → 3 and 0 → 2 → 3. Valid topological orderings are [0, 1, 2, 3] and [0, 2, 1, 3].
+
+Node 0 ke padosi hain [1, 2] (0 se 1 aur 0 se 2 edge)
+Node 1 ka padosi hai [3] (1 se 3 edge)
+Node 2 ka padosi hai [3] (2 se 3 edge)
+Node 3 ke paas koi padosi nahi []
+
+Visual representation of the graph:
+           ┌──────> [1] ───────┐
+           │                   │
+         [0]                   ▼
+           │                   [3]
+           └──────> [2] ──────┘
+
+Example 3: 
+Input n = 1, adj = [[]], Output: [0]
+Explanation: The graph has only one vertex, so the only valid topological ordering is [0].
+*/
+
+function topologicalSort(n, graph) {
+  //! Always make sure that given graph can be connected graph or disconnected graph, 
+
+  // visited array to keep track of visited nodes
+  // let visited = new Array(n).fill(false); // initially all nodes are unvisited we can also use set to keep track of visited nodes like 
+
+  let visited = new Set(); // initially all nodes are unvisited
+
+  let result = []; // to store the topological order
+  const dfs = (curr) => {
+    visited.add(curr); // mark the current node as visited
+
+    for (let padosi of graph[curr]) {
+      // if the neighbor is not visited, then visit it
+      if (!visited.has(padosi)) {
+        dfs(padosi);
+      }
+      //! Trick - onces we explore all the neighbors of the current node, we push the current node in the result array, because we have to push the node after exploring all its neighbors, so that we can get the correct topological order.
+
+      result.push(curr); // push the current node in the result array after exploring all its neighbors
+    }
+  }
+
+  // loop through all vertices to ensure we cover disconnected components
+  for (let i = 0; i < n; i++) {
+    if (!visited.has(i)) {
+      dfs(i); // i is the index of the vertex in the adjacency list, so we can use it as the current node , and we are making sure that if the node is not visited, then we call dfs on it, so that we can explore all its neighbors and push it in the result array after exploring all its neighbors. 
+    }
+  }
+
+  return result.reverse(); // reverse the result to get the correct topological order
+  // if we dont want to reverse the result, we can use unshift() instead of push() in the dfs function, but it is less efficient because unshift() has O(n) time complexity, while push() has O(1) time complexity.
+}
+
+let n = 6;
+const adj = [
+  [],          // 0
+  [],          // 1
+  [3],         // 2 -> 3
+  [1],         // 3 -> 1
+  [0, 1],       // 4 -> 0,1
+  [0, 2]       // 5 -> 0,2
+];
+
+topologicalSort(n, adj); // [5,4,2,3,1,0] or any other valid topological ordering because there can be multiple answers like
+
+// [4,5,0,2,3,1] or [5,4,2,3,0,1], [5,2,4,3,0,1] or [4,5,2,0,3,1] or [5,2,3,4,0,1] etc.
+/*
+///! graph ki dependencies (shartein):
+
+5 -> 0 aur 5 -> 2 (Matlab: 5 pehle, fir 0 aur 2)
+2 -> 3 (Matlab: 2 pehle, fir 3)
+3 -> 1 (Matlab: 3 pehle, fir 1)
+4 -> 0 aur 4 -> 1 (Matlab: 4 pehle, fir 0 aur 1)
+*/
+
+let n1 = 7;
+const adj1 = [
+  [],       // 0 -> koi outgoing edge nahi
+  [0],      // 1 -> 0
+  [1],      // 2 -> 1
+  [1],      // 3 -> 1
+  [],       // 4 -> koi outgoing edge nahi
+  [2, 4],   // 5 -> 2, 4
+  [4, 3],   // 6 -> 4, 3
+  [5, 6]    // 7 -> 5, 6
+];
+topologicalSort(n1, adj1); // Output: [7, 6, 5, 4, 3, 2, 1, 0] or any other valid topological ordering because there can be multiple answers like
+// [7, 5, 6, 4, 3, 2, 1, 0] or [7, 5, 4, 6, 3, 2, 1, 0] or [7, 6, 5, 3, 4, 2, 1, 0] etc.
+
+
+//! BFS based approach (Kahn's Algorithm)

@@ -530,19 +530,15 @@ ab 4 connect hai 0 aur 1 se
 
 aise starting s count krte hue aate hai to agar ham ek graph banaye to wo kuch is tarah dikhega -
 
-                    4
-                 /   \
-                /     \
-               /       \
-              0         \
-    5                   1
-     \                 ^
-      \               /
-       \             /
-        \           /
-         2  ----->  3
+       [4]                 [5]
+      /   \               /   \
+     v     v             v     v
+   [0]    [1]           [0]   [2]
+            ^                   |
+            |                   v
+            +───── [3] <────────+
 
-5 , 0 s connect hai imagine kr lo main draw nhi kr pa rha hun ok
+
 dhyan s smjho ki - 5 se 2arrow hai ek 0 ki taraf or ek 2 ki taraf,
 2 se 3 ki taraf arrow hai,
 3 se 1 ki taraf arrow hai,
@@ -617,8 +613,8 @@ function topologicalSort(n, graph) {
       }
       //! Trick - onces we explore all the neighbors of the current node, we push the current node in the result array, because we have to push the node after exploring all its neighbors, so that we can get the correct topological order.
 
-      result.push(curr); // push the current node in the result array after exploring all its neighbors
     }
+    result.push(curr); // push the current node in the result array after exploring all its neighbors
   }
 
   // loop through all vertices to ensure we cover disconnected components
@@ -669,4 +665,793 @@ topologicalSort(n1, adj1); // Output: [7, 6, 5, 4, 3, 2, 1, 0] or any other vali
 // [7, 5, 6, 4, 3, 2, 1, 0] or [7, 5, 4, 6, 3, 2, 1, 0] or [7, 6, 5, 3, 4, 2, 1, 0] etc.
 
 
-//! BFS based approach (Kahn's Algorithm)
+//! BFS based approach (also called - Kahn's Algorithm) ⭐ Interview favorite
+
+/*
+///! Kahn's Algorithm for Topological Sorting
+///? Ye algorithm Indegree count ka use krke Topological sort nikalta hai, Hmne Graph mein concept padha tha Indegree and outdegree ka, Indegree means kitne edges aa rahe hai kisi vertex/node pe, aur OutDegree means kitne edges ja rahe hai kisi vertex/node se.
+
+is algorithm mein ham indegree count krte hai and bfs to queue use krta hi hai or dfs stack use krta hai ye hmne phle s padha hai
+
+ham generally bfs mein queue mein se ham shift krte hai means takeout from the queue and process it but yaha par
+ham queue mein sirf wo elem put krege jiska indegree 0 hoga, means wo elem kisi bhi node se connected nahi hoga,
+
+hamare pass ye adjacency list hai
+const adj = [
+  [],          // 0
+  [],          // 1
+  [3],         // 2 -> 3
+  [1],         // 3 -> 1
+  [0, 1],       // 4 -> 0,1
+  [0, 2]       // 5 -> 0,2
+];
+
+graph visually is tarah dikhega -
+       [4]                 [5]
+      /   \               /   \
+     v     v             v     v
+   [0]    [1]           [0]   [2]
+            ^                   |
+            |                   v
+            +───── [3] <────────+
+
+iska indegree count is tarah hoga -
+
+| Node / Index | 0 | 1 | 2 | 3 | 4 | 5 |
+|--------------|---|---|---|---|---|---|
+| Indegree     | 2 | 2 | 1 | 1 | 0 | 0 |
+
+
+ab ham bfs mein queue mein push krege wo elem jinka inndegree 0 hai, to queue = [4,5]
+now we takeout one elem and process it to hmne 4 nikala and isko proccess kr rhe to answer arr mein add kr lenge result = [4] and aba hamara curr = 4 , and hm sare neighbors process krege 4 ke to
+
+ab jab 4 ke neighbors process karege to ek *INTRESTING THING* karege
+4 ke neighbors hai 0 aur 1, to ham 0 or 1 ke indegree ko 1 se kam kr denge, to ab indegree count is tarah hoga -
+
+| Node / Index | 0 | 1 | 2 | 3 | 4 | 5 |
+|--------------|---|---|---|---|---|---|
+| Indegree     | 1 | 1 | 1 | 1 | 0 | 0 |
+
+now 4 process ho gya to we takeout next elem from queue which is 5 and process it to hmne 5 nikala and isko proccess kr rhe to answer arr mein add kr lenge result = [4,5] and aba hamara curr = 5 , and hm sare neighbors process krege 5 ke to
+
+ab jab 5 ke neighbors process karege to ek *INTRESTING THING* karege
+5 ke neighbors hai 0 aur 2, to ham 0 or 2 ke indegree ko 1 se kam kr denge, to ab indegree count is tarah hoga -
+| Node / Index | 0 | 1 | 2 | 3 | 4 | 5 |
+|--------------|---|---|---|---|---|---|
+| Indegree     | 0 | 1 | 0 | 1 | 0 | 0 |
+
+"AB dhyan do"
+index 0 or 2 ka indegree count 0 ho gya hai, to ab ham 0 or 2 ko queue mein push kr denge, to queue = [0,2]
+
+ab curr = 0, to hm 0 ke neighbors process krege but 0 ke neighbors nahi hai to kuch nahi hoga, ab hm next elem queue se nikalege which is 2, to curr = 2, to hm 2 ke neighbors process krege to 2 ke neighbor hai 3, to hm 3 ka indegree count ko 1 se kam kr denge, or yaha par hamara result array hai = [4,5,0,2] and ab indegree count is tarah hoga -
+| Node / Index | 0 | 1 | 2 | 3 | 4 | 5 |
+|--------------|---|---|---|---|---|---|
+| Indegree     | 0 | 1 | 0 | 0 | 0 | 0 |
+
+ab 3 ka indegree count 0 ho gya hai, to ab ham 3 ko queue mein push kr denge, to queue = [3] , and hamara result array hai = [4,5,0,2, 3]
+ab curr = 3, to hm 3 ke neighbors process krege to 3 ke neighbor hai 1, to hm 1 ka indegree count ko 1 se kam kr denge, to ab indegree count is tarah hoga -
+| Node / Index | 0 | 1 | 2 | 3 | 4 | 5 |
+|--------------|---|---|---|---|---|---|
+| Indegree     | 0 | 0 | 0 | 0 | 0 | 0 |
+
+and resultArray = [4,5,0,2,3,1]
+
+jab queue khatam ho gya to hmara result array = [4,5,0,2,3,1] which is a valid topological ordering of the graph.
+
+///! Only IMP thing or TRICK to remember in Kahn's Algorithm is that -
+1. We need to keep track of indegree count of each node.
+2. We need to push the nodes with indegree 0 in the queue.
+3. We need to process the neighbors of the current node and decrease their indegree count by 1.
+4. If any neighbor's indegree count becomes 0, we need to push it in the queue.
+5. We need to keep track of the result array and push the current node in it after processing its neighbors.
+ */
+
+// using same above example
+
+function topologicalSortKahn(n, graph) {
+
+  // creating indegree array
+  let indegree = new Array(n).fill(0);
+
+  // calculating indegree of each node
+  for (let i = 0; i < n; i++) {
+    for (let node of graph[i]) {
+      indegree[node]++; // initially indegree of all nodes is 0, so we are increasing the indegree of the node by 1 for each incoming edge
+    }
+  }
+  // console.log(indegree); // [2, 2, 1, 1, 0, 0]
+
+  let queue = [];
+  let resultArr = [];
+  // push indegree 0 nodes in queue from indegree array
+
+  for (let i = 0; i < n; i++) {
+    if (indegree[i] === 0) {
+      queue.push(i);
+    }
+  }
+
+  // while(queue.length) take out curr elem from queue and explore neighbors, reduce their indedgree by 1
+
+  while (queue.length) {
+    let curr = queue.shift(); // taking out the first elem from queue
+
+    resultArr.push(curr);
+
+    // explore neighbors of curr node and decrease their indegree by 1
+
+    for (let padosi of graph[curr]) {
+      indegree[padosi]--;
+      if (indegree[padosi] === 0) {
+        queue.push(padosi);
+      }
+    }
+  }
+
+  return resultArr;
+
+}
+topologicalSortKahn(n, adj); // [4,5,0,2,3,1] 
+
+//!============================================================
+
+///! Shortest Path Algorithms in Graphs [can be asked directly in interview or some modified version or modified question] ⭐⭐🌟🔑⭐⭐ 
+
+///* These are Major Algorithms for finding Shortest Path in Graphs ⭐⭐⭐⭐⭐
+/*
+1st one is - unweighted graph but drawback is that it does not work for weighted graph, so we use 2nd one
+
+2nd one is - weighted graph but drawback is that it does not work for negative weights, so we use 3rd one
+
+3rd one is - weighted graph with negative weights but drawback is that it does not work for negative weight cycles, so we use 4th one beacause above all 3 algorithms are single source shortest path algorithms, but 4th one is all pairs shortest path algorithm, so we use 4th one.
+
+4th one is - weighted graph with negative weights and shortest path between all pairs of vertices/nodes
+
+/// -------------------------------------------------------
+
+//* see - unweighted graph
+///? 1. BFS (unweighted graph) - Shortest path in unweighted graph [unweighted graph means edges do not have any weight or cost associated with them or weights are same for all edges for example 1m, 1km, 1ft, 1kg, 1lb etc., so we can use BFS (BFS - Breadth-First Search) to find the shortest path in unweighted graph, it is based on BFS, it is not actually the BFS ok]
+
+//* now see in - weighted graph
+///? 2. Dijkstra's Algorithm (weighted graph) - Shortest path in weighted graph [PQ + Greedy] {Priority Queue/Min Heap is used to get the minimum distance node from the source node + Greedy approach is used to get the minimum distance node from the source node} [in above one graph is unweighted, so we use based on BFS approch, and here is weighted graph, so we use Dijkstra's algorithm]
+
+//* now see in - weighted graph with negative weights
+///? 3. Bellman-Ford Algorithm (weighted graph with negative weights) {in that algorithm we use dynamic programming mtlb ham jaise dp mein optimization ke liye koi dsa ya variable use krte the same waise hi yha distanceArr lenge and use update krte jayenge and only n-1 times relax krenge because n times hi krege to n to n times means cycle ban jayega isiliye 1 kam , means n-1 times krege and isme hame negative cycle bhi detect ho jati hai hame bs relax krna hai sabhi edges ko} - Shortest path in weighted graph with negative weights
+
+///! Above all 3 algorithms are single source means there is only one source node from where we have to find the destination/target node, but if we want to find all pairs of shorted path then we have to use 4th one which is Floyd-Warshall Algorithm, because it is all pairs shortest path algorithm, so we can find the shortest path between all pairs of vertices/nodes in a graph.
+
+//* now see in - weighted graph with -ve weight and shortest path between all pairs of vertices/nodes
+///? 4. Floyd-Warshall Algorithm (all pairs shortest path) - Shortest path between all pairs of vertices
+
+
+///* Shorted Path means -
+ maan lo ki hamare pass ek graph hai jisme nodes randomly ek doosre s connected hai, aur hame ek source node se ek destination node tk ka shortest path find karna hai, means hame ye find karna hai ki source node se destination node tk ka shortest path kya hai, aur ye shortest path ka matlab hai ki source node se destination node tk ka minimum distance kya hai, ya minimum number of edges kya hai, ya minimum weight kya hai, ya minimum cost kya hai, ya minimum time kya hai, ya minimum fuel kya hai, ya minimum energy kya hai, ya minimum steps kya hai, ya minimum clicks kya hai, ya minimum moves kya hai, ya minimum jumps kya hai, ya minimum turns kya hai, ya minimum rotations kya hai, ya minimum flips kya hai, ya minimum swaps kya hai, ya minimum changes kya hai, ya minimum edits kya hai, ya minimum operations kya hai, ya minimum transformations kya hai, ya minimum conversions kya Hai, ya minimum replacements kya Hai, ya minimum deletions kya Hai, ya minimum insertions kya Hai.
+///! ==========================================================
+
+
+///! 1. Shortest Path in Unweighted Graph using BFS
+ for example we have this graph
+
+        [1] ───────> [3] ───────> [5]
+      /               ^
+    /                 |
+  v                   |
+[0] (src)             |
+  \                   |
+    \                 |
+      v               |
+       [2] ───────> [4]
+
+
+Distance Table (from Source = 0)
+Unweighted graph mein BFS use karne se hum hamesha shortest path (minimum edges) nikalte hain.
+node 0 se start krte hai to 0 se 0 tak ka distance 0,
+0 se 1 tak ka distance 1,
+0 se 2 tak ka distance 1,
+0 se 3 tak ka distance 2,
+0 se 4 tak ka distance 2,
+0 se 5 tak ka distance 3, so ye distance table hame milega -
+┌──────────┬───┬───┬───┬───┬───┬───┐
+│ Node     │ 0 │ 1 │ 2 │ 3 │ 4 │ 5 │
+├──────────┼───┼───┼───┼───┼───┼───┤
+│ Distance │ 0 │ 1 │ 1 │ 2 │ 2 │ 3 │
+└──────────┴───┴───┴───┴───┴───┴───┘
+
+ham 0 se start krte hue aage badh rhe hai to first level par pahuche jaha 1 and 2 hai to distance increase hua 0+1 = 1
+fir next level mein 3 and 4 hai to distance increase hua 1+1 = 2 and next level mein 5 hai to distance increase hua 2+1 = 3, mtlb ham level wise traverse kr rhe hai isiliye ham yaha level order traversal means BFS use kr rhe hai
+
+now here is adjacency list representation of the graph above is visualls ok
+const graph = [
+  [1, 2],    // Node 0 is connected to Node 1 and Node 2
+  [3],       // Node 1 is connected to Node 3
+  [4],       // Node 2 is connected to Node 4
+  [5],       // Node 3 is connected to Node 5
+  [3],        // Node 4 is connected to Node 3
+  []         // Node 5 has no outgoing edges
+];
+
+*/
+
+
+
+function shortestDistanceOnUnweightedGraphBFS(graph, source) {
+  // desetination is the last node in the graph, so we can get it by getting the length of the graph - 1
+  // we need to create a distance array to keep track of the distance of each node from the source node, and we will initialize it with Infinity for all nodes except the source node which will be 0.
+
+  let n = graph.length;
+  let distanceArr = new Array(n).fill(Infinity); // infinity isiliye liya qki , maan lo koi ek aisi node hai jo kahin connected nahi hai to to source node se uska distance infinity hoga, or ham infinity waise v use kr rhe hai qki 0,1 aise numbers ya true false use nhi kr skte distance mein
+  distanceArr[source] = 0; // distance of source node from itself is 0
+
+  // bfs using queue
+  let queue = [source]; // initially we will push the source node in the queue
+
+  while (queue.length) {
+    let curr = queue.shift(); // first elem takeout from the queue
+
+    for (let padosi of graph[curr]) {
+      if (distanceArr[padosi] === Infinity) { // if the neighbor is not visited yet, then we will update its distance and push it in the queue
+        distanceArr[padosi] = distanceArr[curr] + 1; // updating the distance of the neighbor from the source node, means distance of neighbor = distance of current node + 1
+        queue.push(padosi); // push the neighbor in the queue to explore its neighbors later
+      }
+    }
+  }
+  return distanceArr; // return the distance array which contains the shortest distance of each node from the source node
+}
+
+shortestDistanceOnUnweightedGraphBFS(graph, 0); // source node is 0 means start from node 0
+
+//! right now we are finding the shortest "distance" from source node to target,
+//* now if question is find the shortest "path" from source node to target node, so here is solution for that [hamne upar yahi solve kiya tha using backtracking and dfs, but here we will use bfs to find the shortest path from source node to target node] so answer should be -  [0,1,3,5] 
+
+// 0 se 5 tk ka shortest path is [0,1,3,5] because 0 se 1 jaa skte hai, 1 se 3 jaa skte hai, 3 se 5 jaa skte hai, so ye shortest path hai from source node to target node ,
+
+
+function shortestPathOnUnweightedGraphBFS(graph, source, target) {
+  //? upar wala same logic use karenge, bas ek modification ye hai ki jaise upar hamne upar hasCycle mein kiya tha ki parent ka concept use kiya tha, waise hi yaha par bhi parent ka concept use karenge, but yaha par parent ka matlab hai ki current node ka parent node kya hai, means current node ke padosi kaun hai jisse humne current node tk aaya hai, so that we can backtrack from target node to source node to find the shortest path from source node to target node.
+
+  // firstly we will create a distance array to keep track of the distance of each node from the source node, and we will initialize it with Infinity for all nodes except the source node which will be 0.
+
+  let n = graph.length;
+
+  // tracking distance creating array
+  let distanceArr = new Array(n).fill(Infinity);
+  distanceArr[source] = 0; // 0 se 0 ki distance 0
+
+  // parent track krne ke liye ek array banayenge and use -1 se fill krege , we can use null or undefined as well, but -1 is a good choice because it is not a valid node in the graph.
+
+  let parentArr = new Array(n).fill(-1);
+  parentArr[source] = -1; // parentArr mein source rakh diya,or source ka koi parent nahi hota
+
+  // BFS use krenge
+  let queue = [source];
+
+  while (queue.length > 0) {
+    let curr = queue.shift(); // takingout first elem
+
+    // check - agar target mil gya to BFS aage mt chalao 
+    if (curr === target) break;
+
+    // otherwise exploring padosies
+    for (let padosi of graph[curr]) {
+      if (distanceArr[padosi] === Infinity) {
+        distanceArr[padosi] = distanceArr[curr] + 1;
+
+
+        // padosi ka parent curr hai to store kro
+        parentArr[padosi] = curr;
+
+        // pushing padosi in queue to further exploring 
+        queue.push(padosi);
+      }
+    }
+  }
+
+  // if we do not find target - means distance Infinity hi reh gya ya fir hame aisa graph mila hai jisme koi aisi node h jo baki nodes se connected hi nahi hai
+  if (distanceArr[target] === Infinity) {
+    return [];
+  }
+
+  // now backtrack [jisse ham source p laut sake]
+  let pathResult = [];
+  // ulta chalenge ab target s source ki taraf
+  let currNode = target;
+
+  while (currNode !== -1) {
+    pathResult.push(currNode);
+    currNode = parentArr[currNode];
+  }
+
+  return pathResult.reverse(); // backtrack kr rhe na isliye wo ulta aaya hoga tbhi hm reverse kr rhe hai
+}
+shortestPathOnUnweightedGraphBFS(graph, 0, 5); // source node is 0 and target node is 5
+
+//* ==================================================
+
+//! Humne upar dekha unweighted Graph ka concept for finding shortest path, now we see same thing but in wieghted graph isi ko khte hai 'Dijkstra's Algorithm' [ye algorithm Priority Queue/Min Heap ka use krke shortest path find krta hai, aur ye greedy approach ka use krta hai, greedy approach ka matlab hai ki hamesha minimum distance node ko select karna, aur fir uske neighbors ko explore karna, aur ye process tab tk repeat karte rahenge jab tk hum target node tk nahi pahuch jate ya fir queue khatam nahi ho jata]
+
+
+/**
+ * GRAPH VISUALIZATION (directed edges; numbers are weights):
+ *  
+ *       [0] ──────2──────> [1] ──────7──────> [3] ──────1──────> [6]
+ *        │                 └──────1──────> [2] ──────3──────> [4] ──────2──────> [3]
+ *        └──────4──────> [2]                 │                   └──────5──────> [6]
+ *                                            └──────1──────> [5] ──────3──────> [4]
+ *                                                                  └──────8──────> [6]
+ */
+
+
+//? ya fir adjacency list hame mil skti hai aise
+//  Format: graph[currentNode] = [ [neighbor1, weight1], [neighbor2, weight2] ]
+//
+// const graph = [
+//   /* 0 */[[1, 2], [2, 4]],
+//   /* 1 */[[3, 7], [2, 1]],
+//   /* 2 */[[4, 3], [5, 1]],
+//   /* 3 */[[6, 1]],
+//   /* 4 */[[3, 2], [6, 5]],
+//   /* 5 */[[4, 3], [6, 8]],
+//   /* 6 */[]
+// ];
+
+//? maan lo source 0 se, 2 tak jana hai, to rasta hai 0 se 1 fir 1 se 2, to total weight = 2 + 1 = 3, aur 0 se 2 direct jaa skte hai to weight = 4, so shortest path is 0 → 1 → 2 with total weight of 3. 
+// aise hi krke ab source se sabhi nodes tak ka shortest distance find karna hai, aur ye Dijkstra's Algorithm ka kaam hai, aur ye algorithm greedy approach ka use krta hai mtlb we are greedy about something and being greedy we reach our solution afterward, means hamesha minimum distance node ko select krta hai mtlb hame minimum ko hi select krna hai to isiliye "min-heap", - to abhi tak simple way mein kahe to - we will have to greedy for shortest distance/path/weight aur fir uske neighbors ko explore krta hai, aur ye process tab tk repeat krta hai jab tk hum target node tk nahi pahuch jate ya fir queue khatam nahi ho jata
+
+//* source ka source se distance 0, and baki ka distance Infinity, and hame source se target tk ka shortest path find karna hai, to same level order, BFS jaise hi hoga, but difference ye hai ki BFS mein hamesha same level ke nodes ko explore krte hai, aur Dijkstra's Algorithm mein hamesha minimum distance node ko explore krte hai, to ham yahan priority queue matlab min-heap ka use karenge, 
+
+///! U can see phase8 where is heap notes
+class MinHeap {
+  constructor(comparator) {
+    this.heap = [];
+    this.compare = comparator; // comparator function to compare two elements in the heap
+  }
+
+  getLeftChildIndex(idx) { return (2 * idx) + 1; }
+  getRightChildIndex(idx) { return (2 * idx) + 2; }
+  getParentIndex(idx) { return Math.floor((idx - 1) / 2); }
+
+  insert(val) {
+    this.heap.push(val);
+    let lastIdx = this.heap.length - 1;
+    this.heapifyUp(lastIdx);
+  }
+
+  heapifyUp(idx) {
+    while (idx > 0) {
+      let parentIdx = this.getParentIndex(idx);
+      if (this.compare(this.heap[idx], this.heap[parentIdx])) {
+        [this.heap[idx], this.heap[parentIdx]] = [this.heap[parentIdx], this.heap[idx]]
+        idx = parentIdx;
+      } else {
+        break;
+      }
+    }
+  }
+
+  deleteRoot() {
+    if (this.heap.length === 0) return null;
+    if (this.heap.length === 1) return this.heap.pop();
+
+    let root = this.heap[0];
+    let lastIdx = this.heap.length - 1;
+    this.heap[0] = this.heap[lastIdx]; // last element ko root pe le aao
+
+    this.heap.pop(); // last element ko remove krdo
+    this.heapifyDown(0);
+    return root;
+  }
+
+  heapifyDown(idx) {
+    let leftChildIdx = this.getLeftChildIndex(idx);
+    let rightChildIdx = this.getRightChildIndex(idx);
+
+
+    let smallestIdx = idx;
+    let heapLength = this.heap.length;
+
+    if (leftChildIdx < heapLength && this.compare(this.heap[leftChildIdx], this.heap[smallestIdx])) {
+      smallestIdx = leftChildIdx;
+    }
+
+    if (rightChildIdx < heapLength && this.compare(this.heap[rightChildIdx], this.heap[smallestIdx])) {
+      smallestIdx = rightChildIdx;
+    }
+
+    if (smallestIdx !== idx) {  // agar smallestIdx change hua hai to swap krdo
+      [this.heap[idx], this.heap[smallestIdx]] = [this.heap[smallestIdx], this.heap[idx]];
+      this.heapifyDown(smallestIdx);
+
+    }
+  }
+  peek() { return this.heap[0] ?? null; }
+  size() { return this.heap.length; }
+  isEmpty() { return this.heap.length === 0; }
+
+
+}
+const graph = {
+  0: [{ node: 1, weight: 2 }, { node: 2, weight: 4 }],
+  1: [{ node: 3, weight: 7 }, { node: 2, weight: 1 }],
+  2: [{ node: 4, weight: 3 }, { node: 5, weight: 1 }],
+  3: [{ node: 6, weight: 1 }],
+  4: [{ node: 3, weight: 2 }, { node: 6, weight: 5 }],
+  5: [{ node: 4, weight: 3 }, { node: 6, weight: 8 }],
+  6: [] // 6 se koi edge nahi jaa rahi
+};
+
+function shortestPathOnWeightedGraphDijkstra(graph, source, target) {
+  // Dijkstra's algorithm requires all edge weights to be non-negative.
+  let n = Object.keys(graph).length; // number of nodes in the graph
+
+  let distanceArr = new Array(n).fill(Infinity); // distance array to keep track of the shortest distance from source to each node
+
+  distanceArr[source] = 0; // distance of source node from itself is 0
+
+  // now we use priority queue to keep track of the minimum distance node, we can use min-heap for this purpose, [we can also use simple array and sort based on weight, after each insertion, but in real implementation we should use min-heap for better performance]
+
+  // we store node and its distance in the priority queue like - [node, weight]
+  // [node 0, weight 0] means node 0 with distance 0 from source
+  // [node 1, weight infinity and + weight (2)] so [node1, weight 2] means node 1 with distance 2 from source
+  // [node 2, weight infinity and + weight (4)] so [node2, weight 4] means node 2 with distance 4 from source
+
+  let priorityQueue = new MinHeap((a, b) => a[1] < b[1]); // min-heap based on distance
+
+  // adding source node in the priority queue with distance 0
+  priorityQueue.insert([source, 0]);
+
+  while (!priorityQueue.isEmpty()) {
+    // here we are greedy, that we will always take the minimum distance node from the priority queue, so we use min-heap or priority queue for this purpose, above is min-heap code
+
+    let [currNode, currDistance] = priorityQueue.deleteRoot(); // taking out the first elem from the priority queue
+
+    // hme ignore krna hai wo node jiska distance already minimum distance se bada hai, to hme usko explore nahi krna hai, to isiliye ye check kr rhe hai ki agar currDistance > distanceArr[currNode] to continue krdo, means ignore krdo, because we have already found a shorter path to this node, so we don't need to explore it again.
+    if (currDistance > distanceArr[currNode]) continue;
+
+    // if we reach the target node, we can return the distance
+    if (currNode === target) {
+      return currDistance; // return the shortest distance from source to target
+    }
+
+    // exploring neighbors of the current node
+    for (const neighbor of graph[currNode]) {
+      let nextNode = neighbor.node; // nextNode is the neighbor node of currNode
+      let nextWeight = neighbor.weight; // nextWeight is the weight of the edge from currNode to nextNode
+
+      ///* -------------------------------------------------
+      // if the distance of the nextNode from source is 
+      // greater than the distance of currNode from source "+"" 
+      // weight of the edge from currNode to nextNode 
+      ///* -------------------------------------------------
+
+      if (distanceArr[nextNode] > currDistance + nextWeight) {
+        distanceArr[nextNode] = currDistance + nextWeight; // update the distance of the nextNode from source
+
+        // pushing the nextNode with its updated distance in the priority queue again
+        priorityQueue.insert([nextNode, distanceArr[nextNode]]); // push the nextNode with its updated distance in the priority queue
+      }
+    }
+  }
+  // if we reach here, it means we did not find the target node, so we return -1 or Infinity or any other value to indicate that there is no path from source to target
+
+  // solution will be distanceArr[target] which is the shortest distance from source to target so we can return distanceArr[target] instead of -1, but if there is no path from source to target, then distanceArr[target] will be Infinity, so we can return -1 to indicate that there is no path from source to target
+  return distanceArr[target] !== Infinity ? distanceArr[target] : -1; // return the shortest distance from source to target if it exists, otherwise return -1
+}
+
+shortestPathOnWeightedGraphDijkstra(graph, 0, 5); // source node is 0 and target node is 5
+
+//* ==================================================
+
+//! Humne upar dekha, unweighted graph ka concept for finding shortest path using BFS, and weighted graph ka concept for finding shortest path using Dijkstra's Algorithm, now we see same thing but in wieghted graph with negative weights using Bellman-Ford Algorithm [ye algorithm greedy approach ka use nahi krta hai, ye algorithm dynamic programming ka use krta hai mtlb aise dp mein hm optimize krne k liye koi data structure use nahi krte hai, but yaha par hm optimization krne k distanceArr update ho rha hai ya nahi check kr rhe hai, aur ye process ham n-1 times krte hai, agar n times krege to cycle ban jayegi, and ye process tab tk repeat krta hai jab tk hum target node tk nahi pahuch jate ya fir distanceArr update hona band nahi ho jata, and ye algorithm negative weight cycle ko detect krne ke liye bhi use hota hai, agar graph mein negative weight cycle hai to hame -Infinity return karna hai, aur agar nahi hai to hame distanceArr[target] return karna hai.]
+
+
+function shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(graph, source, target) {
+  let n = Object.keys(graph).length;
+  let distanceArr = new Array(n).fill(Infinity);
+  distanceArr[source] = 0; // distance of source node from itself is 0
+
+  /*
+  /// Relax all edges means, like source 0 se example, node 1 ka weight 6 hai to 0 + 6 = 6, abhi node 1 ka distance Infinity hai, to 6 < Infinity, to update krdo node 1 ka distance 6, and same for all edges, and repeat this process n-1 times, because in worst case, the shortest path can have at most n-1 edges. n-1 ka matlab hai ki hamare pass total n nodes hai, to shortest path mein maximum n-1 edges ho skte hai, because agar n edges honge to ek cycle ban jayegi, aur hame shortest path chahiye, to hame cycle nahi chahiye, to isiliye n-1 times relax krna hai. [to seedhe bole to graph mein 0 se 6 tak nodes hai, means total 7 nodes hai, to hame 7-1 times repeat krna hai, and every time new shortest path dhundhte jana hai, and distanceArr update krte jana hai, agar weight add krne par choti value milti hai to update krdo, aur agar nahi milti to distanceArr wahi rahega, and repeat this process n-1 times, and after n-1 times, distanceArr mein source se target ka shortest distance mil jayega, and agar target tak pahuchne ka path nahi hai to distanceArr[target] Infinity hi rahega, and agar target tak pahuchne ka path hai to distanceArr[target] finite value hi rahega. "Yahi logic hai Bellman-Ford Algorithm ka"]
+  ///! agar graph mein koi negative weight cycle ban jata hai to Bellman-Ford Algorithm kaam nahi karega, kuch negative weights ho to chalega but negative ka cycle nahi hona chahiye, to isiliye hame ye check karna hai ki kya graph mein negative weight cycle hai ya nahi, agar hai to hame -Infinity return karna hai, aur agar nahi hai to hame distanceArr[target] return karna hai.
+*/
+
+  // Ab har edge ko maximum n-1 baar relax karenge; update na ho to jaldi ruk sakte hain.
+  for (let i = 0; i < n - 1; i++) {  // n means, graph ki total nodes, and hame cycle create nahi krna hai ,qki agar hm firse n times hi relax krege to cycle ban jayegi isiliye hame n-1 times relax karna hai, and ,
+
+    //   ab dekho hame to n-1 times relax krna hai, but maan lo ki jaise hame yaha pr 0 se 6 tk means total 7 nodes hai to hame n-1 means 7-1=6 times relax krna hai, but maan lo ki 4th time mein hame shortest path mil gyi to 5th and 6th time mein distanceArr update nahi hoga, to isiliye hame ye check karna hai ki kya distanceArr update ho rha hai ya nahi, agar update ho rha hai to continue krdo, aur agar update nahi ho rha hai to break krdo, means shortest path mil chuki hai. isiliye flag lagayege 'updated'
+
+
+    for (let [from, to, weight] of graph) {
+      let updated = false; // initially updated is false, means distanceArr update nahi hua hai
+      if (distanceArr[from] !== Infinity && distanceArr[from] + weight < distanceArr[to]) {
+        distanceArr[to] = distanceArr[from] + weight; // update the distance of the to node from source node {0+6< Infinity, so update krdo, 6}
+        updated = true; // distanceArr update ho gya hai
+      }
+    }
+
+    //now check if distanceArr update ho rha hai ya nahi, agar update ho rha hai to continue krdo, aur agar update nahi ho rha hai to break krdo, means shortest path mil chuki hai.
+    if (!updated) break; // agar update nahi ho rha hai to break krdo, means shortest path mil chuki hai.
+  }
+
+
+  //! maan lo interviewer khta hai, write a code to detect negative weight cycle also
+
+  // ab ek edge case maan lo hamare pass graph hai - {from, to,weight} [0,1,4], [1,2,-1], [2,3,-2], and [3,1,0] and yaha pr ham bellman ford algorithm lagayenge to hame ye milega ki 
+  // 0 se 1 ka distance 0+4 =4,
+  // 1 se 2 ka distance 4-1 = 3,
+  // 2 se 3 ka distance 3-2 = 1,
+  // 3 se 1 ka distance 1+0 = 1, 
+
+  //to ab 1 ka distance 4 se 1 ho gya, 
+  // to ab 1 se 2 ka distance 1-1 = 0, to ab 2 ka distance 3 se 0 ho gya, to ab 2 se 3 ka distance 0-2 = -2, to ab 3 ka distance 1 se -2 ho gya, to ab 3 se 1 ka distance -2+0 = -2, to ab 1 ka distance 1 se -2 ho gya, to ab ye cycle repeat hota rahega aur hamesha distanceArr update hota rahega, 
+
+  // aur hamesha choti value milti rahegi, to isiliye hame ye check karna hai ki kya graph mein negative weight cycle hai ya nahi, agar hai to hame -Infinity ua null return kar denge , aur agar nahi hai to hame distanceArr[target] return karna hai, iske liye other example lenge jisme negative cycle ho ok.
+
+
+  for (let [from, to, weight] of graph) {
+    if (distanceArr[from] !== Infinity && distanceArr[from] + weight < distanceArr[to]) {
+      // agar ye condition true hoti jayegi to iska matlab hai ki graph mein negative weight cycle hai, to hame -Infinity ya null return kar denge, aur agar nahi hai to hame distanceArr[target] return karna hai.
+      console.log("Graph has negative weight cycle");
+      return null; // ya fir -Infinity return kar denge, because target tak negative cycle pahunchta hai, isliye finite shortest path nahi hai.
+    }
+  }
+
+  // if we reach here, it means we did not find any negative weight cycle, so we can return the shortest distance from source to target
+  return distanceArr[target] !== Infinity ? distanceArr[target] : -1; // return the shortest distance from source to target if it exists, otherwise return -1
+
+}
+
+const graphWithNegativeWeights = [
+  //[from, to, weight]
+  [0, 1, 6],
+  [0, 2, 5],
+  [0, 3, 5],
+  [1, 4, -1],
+  [2, 4, 1],
+  [3, 2, -2],
+  [3, 5, -1],
+  [4, 6, 3],
+  [5, 6, 3]
+]
+
+const graphWithNegativeWeightsAdjList = [
+  // [from, to, weight]
+  [0, 1, 4],
+  [1, 2, -1],
+  [2, 3, -2],
+  [3, 1, 0]
+]
+
+shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(graphWithNegativeWeights, 0, 6); // source node is 0 and target node is 6
+
+shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(graphWithNegativeWeightsAdjList, 0, 3); // source node is 0 and target node is 3, and graph has negative weight cycle, so return -Infinity or null, because target node is reachable from negative weight cycle, so finite shortest path does not exist.
+
+//* ==================================================
+
+//! Floyd-Warshall Algorithm (all pairs shortest path) - Shortest path between all pairs of vertices
+
+//* Humne upar 3 methods dekhi, shortest path find krne ke
+// 1st - unweighted graph using BFS isme hmne bfs jaisa hi kiya, but difference ye hai ki hame distanceArr bhi maintain krna pada, aur parentArr bhi maintain krna pada, and backtrack krke shortest path find kiya, and ye algorithm O(V+E) time complexity mein kaam karta hai, because hame har node aur har edge ko explore karna padta hai, and space complexity O(V) hai, because hame distanceArr aur parentArr maintain karna padta hai.
+// 2nd - weighted graph using Dijkstra's Algorithm isme hmne greedy approach ka use kiya, aur priority queue/min-heap ka use kiya, and ye algorithm O((V+E)logV) time complexity mein kaam karta hai, because hame har node aur har edge ko explore karna padta hai, and priority queue mein insert aur delete operation logV time complexity mein hota hai, and space complexity O(V) hai, because hame distanceArr aur priority queue maintain karna padta hai.
+// 3rd - weighted graph with negative weights using Bellman-Ford Algorithm isme hmne dynamic programming ka use kiya, and ye algorithm O(V*E) time complexity mein kaam karta hai, because hame n-1 times relax karna padta hai, and har time hame har edge ko explore karna padta hai, and space complexity O(V) hai, because hame distanceArr maintain karna padta hai, and ye algorithm negative weight cycle ko detect karne ke liye bhi use hota hai, agar graph mein negative weight cycle hai to hame -Infinity return karna hai, aur agar nahi hai to hame distanceArr[target] return karna hai.
+
+///* ab ham last method dekhege, Floyd-Warshall Algorithm, jisme hame all pairs shortest path find karna hai, means hame har node se har node tak ka shortest path find karna hai, aur ye algorithm O(V^3) time complexity mein kaam karta hai, because hame har node se har node tak ka shortest path find karna padta hai, and space complexity O(V^2) hai, because hame distanceArr maintain karna padta hai, jisme hame har node se har node tak ka shortest distance store karna padta hai.
+// iska logic ye hai ki maan lo hame node i se node j tak ka shortest path find karna hai, to hame ye check karna hai ki kya koi aisa node k hai, jisse hame i se k aur k se j ka shortest path milta hai, to hame ye check karna hai ki kya distanceArr[i][j] > distanceArr[i][k] + distanceArr[k][j], 
+
+// agar haan to update krdo distanceArr[i][j] = distanceArr[i][k] + distanceArr[k][j], 
+
+//aur ye process hame har node k ke liye repeat karna padta hai, means hame har node k ko "intermediate" node ke roop mein consider karna padta hai, aur ye process hame har pair of nodes (i,j) ke liye repeat karna padta hai, means hame har node i se har node j tak ka shortest path find karna padta hai, aur ye process hame har node k ke liye repeat karna padta hai, means hame har node k ko intermediate node ke roop mein consider karna padta hai, aur ye process hame O(V^3) time complexity mein complete hota hai.
+
+// simple way mein kahu to - source se destination tk ka shortest path find krne ke liye hame har node middle node ko try krna hota ki kahin middle node se jaane par distance kam ho raha hai ya nahi, like  hame I ----> J ka shortest path find karna hai, to I ----> k-----> J
+
+// ye K jo middle mein hai wo hai-  "Try all possible other nodes" bas yahi hai, mtlb we have to try out all the possible way to I to J through K
+
+// ye Directed Weighted Graph ke liye kaam karta hai, aur ye algorithm negative weight cycle ko detect karne ke liye bhi use hota hai mtlb agar graph mein -ve weight bhi hai to bhi ye kaam krta hai and agar graph mein negative weight cycle hai to hame -Infinity ya null jo return karna hai wo kr denge, aur agar nahi hai to hame distanceArr[i][j] return karna hai, jisme hame har node se har node tak ka shortest distance store karna padta hai.
+
+/*
+
+ * GRAPH VISUALIZATION (directed edges; numbers are weights):
+ *
+ *       [1] ─────────2────────> [2]
+ *        ^  <────────7────────  ^ |
+ *        |                      | |
+ *       1|                    8 | | 3
+ *        |                      | |
+ *        |                      | | 
+ *        |                      | ↓
+ *       [4] <────────2──────── [3]
+ *         \
+ *          \─────────5────────> [2]  (Diagonal)
+ */
+
+/* 
+///! Ab kaam kya karna hai wo dekho
+
+ab ek distanceArr banayenge joki 2D matrix hoga jisme distanceArr[i][j] = distance from node i to node j, isme ham graph se values lenge, jo value nahi hogi usko Infinity se fill krege ok.
+
+grapg mein dekho, 1 se 2 ka distance 2 hai, 1 se 3 ka distance Infinity hai because direct koi edge nahi hai, 1 se 4 ka distance Infinity hai qki arrow 4 to 1 hai not 1 to 4, 2 se 1 ka distance 7 hai, 2 se 3 ka distance 3 hai, 2 se 4 ka distance Infinity hai, 3 se 1 ka distance Infinity hai, 3 se 2 ka distance 8 hai, 3 se 4 ka distance 2 hai, and finally 4 se 1 ka distance 1 hai, and 4 se 2 ka distance 5 hai, and 
+
+finally diagonal means same node to same node ka distance hamesha zero hoga, mtlb 1 to 1 ka distance 0, 2 se 2 ka distance 0, 3 se 3 ka distance 0, 4 se 4 ka distance 0 to abse ye likhunga ki digonal same rhega
+
+
+
+Initial distance matrix:
+
+|Dist| 1 | 2 | 3 | 4 |
+|---:|:-:|:-:|:-:|:-:|
+| 1  | 0 | 2 | ∞ | ∞ |
+| 2  | 7 | 0 | 3 | ∞ |
+| 3  | ∞ | 8 | 0 | 2 |
+| 4  | 1 | 5 | ∞ | 0 |
+
+
+///* ab yaha se floyd warshall suru hoga , ab ham lenge k = 1, 
+ 
+means ab ham check karenge ki kya koi aisa path hai jisme node 1 ko intermediate node ke roop mein use karke distanceArr[i][j] ko update kiya jaa sakta hai ya nahi, 
+
+means kya distanceArr[i][j] > distanceArr[i][1] + distanceArr[1][j], 
+     
+to new matrix aisa dikhega - hm just phle wale matrix  ab upar wale 2d matrix mein se values lenge ok, diagonal to fill kr liye phle hi baki bacha update krege
+
+|k=1 | 1 | 2 | 3 | 4 |
+|---:|:-:|:-:|:-:|:-:|
+| 1  | 0 |   |   |   |
+| 2  |   | 0 |   |   |
+| 3  |   |   | 0 |   |
+| 4  |   |   |   | 0 |
+-----------------------------------------------
+
+ab  upar wale matrix mein se values lenge and update krenge, to 
+distanceArr[1][2]  joki 2 hai to and yaha k = 1 hai to aise dekhege
+distanceArr[1][1 means k] + distanceArr[1 means k][2] = 0+2 =2  fill krege
+
+now distanceArr[1][3]  joki ∞ hai to and yaha k = 1 hai to aise dekhege
+distanceArr[1][1 means k] + distanceArr[1 means k][3] = 0+∞ =∞  fill krege  
+
+ab distanceArr[1][4]  joki ∞ hai to and yaha k = 1 hai to aise dekhege
+distanceArr[1][1 means k] + distanceArr[1 means k][4] = 0+∞ =∞  fill krege
+
+ab distanceArr[2][1]  joki 7 hai to and yaha k = 1 hai to aise dekhege
+distanceArr[2][1 means k] + distanceArr[1 means k][1] = 7+0 =7  fill krege
+
+ab distanceArr[2][2]  digonal hai to 0 fill krege
+
+ab distanceArr[2][3]  joki 3 hai to and yaha k = 1 hai to aise dekhege
+distanceArr[2][1 means k] + distanceArr[1 means k][3] = 7+∞ =∞  fill krege, but 3 < ∞ so fill 3 qki 3 , Infinity se better hai
+
+ab distanceArr[2][4]  joki ∞ hai to and yaha k = 1 hai to aise dekhege
+distanceArr[2][1 means k] + distanceArr[1 means k][4] = 7+∞ =∞  fill krege, but ∞ < ∞ nahi hai to fill ∞
+
+ab distanceArr[3][1]  joki ∞ hai to and yaha k = 1 hai to aise dekhege
+distanceArr[3][1 means k] + distanceArr[1 means k][1] = ∞+0 =∞  fill krege
+
+ab distanceArr[3][2]  joki 8 hai to and yaha k = 1 hai to aise dekhege
+distanceArr[3][1 means k] + distanceArr[1 means k][2] = ∞+2 =∞  fill krege, but 8 < ∞ so fill 8 qki 8 , Infinity se better hai
+
+ab distanceArr[3][3]  digonal hai to 0 fill krege
+ab distanceArr[3][4]  joki 2 hai to and yaha k = 1 hai to aise dekhege
+distanceArr[3][1 means k] + distanceArr[1 means k][4] = ∞+∞ =∞  fill krege, but 2 < ∞ so fill 2 qki 2 , Infinity se better hai
+
+ab distanceArr[4][1]  joki 1 hai to and yaha k = 1 hai to aise dekhege
+distanceArr[4][1 means k] + distanceArr[1 means k][1] = 1+0 =1  fill krege
+
+ab distanceArr[4][2]  joki 3 hai to and yaha k = 1 hai to aise dekhege
+distanceArr[4][1 means k] + distanceArr[1 means k][2] = 1+2 =3  fill krege
+
+ab distanceArr[4][3]  joki ∞ hai to and yaha k = 1 hai to aise dekhege
+distanceArr[4][1 means k] + distanceArr[1 means k][3] = 1+∞ =∞  fill krege, but ∞ < ∞ nahi hai to fill ∞
+
+ab distanceArr[4][4]  digonal hai to 0 fill krege
+
+|k=1 | 1 | 2 | 3 | 4 |
+|---:|:-:|:-:|:-:|:-:|
+| 1  | 0 | 2 | ∞ | ∞ |
+| 2  | 7 | 0 | 3 | ∞ |
+| 3  | ∞ | 8 | 0 | 2 |
+| 4  | 1 | 3 | ∞ | 0 |
+
+-------------------------------------------
+ab yahi cheez k = 2 ke liye repeat karenge, means ab ham check karenge ki kya koi aisa path hai jisme node 2 ko intermediate node ke roop mein use karke distanceArr[i][j] ko update kiya jaa sakta hai ya nahi, and digonal same hi fill karenge, and ab distanceArr[i][j] > distanceArr[i][2] + distanceArr[2][j],
+formulla same hi hai , upar wale matrix mein s values lenge and k jaise yaha 2 hai to k ko intermediate node ke roop mein consider karenge and agar dono ko add krne par choti value milti hai to matrix update krege nahi to infinity hi fill krege 
+
+upar matrix mein - se phle diagonal bhar lo fir baki bache fill krenge to
+distanceArr[1][2]  joki 2 hai to and yaha k = 2 hai to aise dekhege
+
+distanceArr[1][2 means k] + distanceArr[2 means k][2] = 2+0 =2  fill krege
+aise hi baki , agar kahin koi values choti milti hai to wo to ∞ se to better hi hogi to fill kr denge otherwise Infinity hi rhne denge
+
+like last mein dekho distanceArr[4][1] joki 1 hai to and yaha k = 2 hai to aise dekhege
+distanceArr[4][2 means k] + distanceArr[2 means k][1] = 3+7 =10  fill krege, but 1 < 10 so fill 1 qki 1 , 10 se better hai
+
+ab main bas table bana de rha hun
+
+|k=2 | 1 | 2 | 3 | 4 |
+|---:|:-:|:-:|:-:|:-:|
+| 1  | 0 | 2 | 5 | ∞ |
+| 2  | 7 | 0 | 3 | ∞ |
+| 3  |15 | 8 | 0 | 2 |
+| 4  | 1 | 3 | 6 | 0 |
+
+------------------------------------------------------
+now k = 3 check krenge and is time main bs table update kr rha hun ok
+hame bs choti value use krna hai, Math.min smjh lo ok, dono ko add krne par choti value milti hai to update krdo otherwise previous value hi fill rhne do
+
+|k=3 | 1 | 2 | 3 | 4 |
+|---:|:-:|:-:|:-:|:-:|
+| 1  | 0 | 2 | 5 | 7 |
+| 2  | 7 | 0 | 3 | 5 |
+| 3  |15 | 8 | 0 | 2 |
+| 4  | 1 | 3 | 6 | 0 |
+
+see hamare matrix mein ab ek bhi Infinity value nahi hai , sare numeric hi hai
+------------------------------------------------------------
+now we do one more time k = 4 , ye last time hai because graph mein total 4 nodes hai to hmne check kiya k =1, k = 2, k = 3,ab last krege k = 4
+
+|k=4 | 1 | 2 | 3 | 4 |
+|---:|:-:|:-:|:-:|:-:|
+| 1  | 0 | 2 | 5 | 7 |
+| 2  | 6 | 0 | 3 | 5 |
+| 3  | 3 | 5 | 0 | 2 |
+| 4  | 1 | 3 | 6 | 0 |
+
+
+Ye hamare pass final distanceArr hai jisme hame har node se har node tak ka shortest distance mil gya hai, aur agar graph mein negative weight cycle hota to ye algorithm detect kr leta aur -Infinity ya fir null jo bhi return krna hota wo return kr deta, aur agar nahi hota to hame distanceArr[i][j] return krta jisme hame har node se har node tak ka shortest distance milta hai.
+
+///! upar shortest path ki hamne 3 methods dekhi, un sabhi mein source fix tha, aur target bhi fix tha, but is method mein source bhi fix nahi hai aur target bhi fix nahi hai, means hame har node se har node tak ka shortest path find karte hai
+*/
+
+
+//! Now come to code same theory
+
+//upar jo visulaize kiya hai usko graph ke form mein represent karenge, jisme hame har edge ka weight bhi milega, and agar koi edge nahi hai to usko Infinity se represent karenge, and diagonal same node to same node ka distance 0 hoga, and ye graph directed weighted graph hai, means har edge ka direction aur weight dono important hai.
+const graphForFloydWarshall = [
+  // [from, to, weight]
+  [1, 2, 2],
+  [1, 3, Infinity],
+  [1, 4, Infinity],
+  [2, 1, 7],
+  [2, 3, 3],
+  [2, 4, Infinity],
+  [3, 1, Infinity],
+  [3, 2, 8],
+  [3, 4, 2],
+  [4, 1, 1],
+  [4, 2, 5],
+  [4, 3, Infinity]
+]
+
+
+function floydWarshall(vertces, graph) {
+  // create initial distanceArr with Infinity and diagonal with 0
+  let distanceArr = Array.from({ length: vertces }, (_, i) => Array.from({ length: vertces }, (_, j) => i == j ? 0 : Infinity));
+
+  // console.log("Initial distanceArr:", distanceArr);
+
+  // fill distanceArr with graph values mtlb, agar graph mein edge hai to uska weight fill krdo otherwise Infinity hi fill rhega, and diagonal same node to same node ka distance 0 hoga
+
+  for (let [from, to, weight] of graph) {
+    distanceArr[from - 1][to - 1] = weight; // from and to ko 0 index based array mein convert kr diya qki hamare graph mein 1 se start ho rha hai but array mein 0 se start hota hai, to from-1 and to-1 kr diya, and weight ko fill kr diya
+  }
+
+  // console.log("Initial distanceArr after filling graph values:", distanceArr);
+
+  // now we will run the Floyd-Warshall algorithm, means we will try all possible intermediate nodes k, and check if distanceArr[i][j] > distanceArr[i][k] + distanceArr[k][j], if yes then update distanceArr[i][j] = distanceArr[i][k] + distanceArr[k][j]
+
+  for (let k = 0; k < vertces; k++) { // ye k times chalega like k = 0, k = 1, k = 2, k = 3, means total 4 times chalega because graph mein total 4 nodes hai and values modify krne k liye 2d matrix mein 2 loops chahiye i and j ke liye,
+
+    for (let i = 0; i < vertces; i++) {
+      for (let j = 0; j < vertces; j++) {
+        // now we just need to implement formulla
+        // formulla ye tha ki agar, i and j ke beech mein k intermediate node ke roop mein use karne par choti value milti hai to update krdo otherwise previous value hi fill rhne do
+
+        if (distanceArr[i][k] !== Infinity && distanceArr[k][j] !== Infinity) {
+          distanceArr[i][j] = Math.min(distanceArr[i][k] + distanceArr[k][j], distanceArr[i][j]); // original value and new path ka minimum
+        }
+      }
+    }
+  }
+
+  // console.log("Final distanceArr:", distanceArr);
+
+}
+
+floydWarshall(4, graphForFloydWarshall); // 4 is total number of vertices in the graph

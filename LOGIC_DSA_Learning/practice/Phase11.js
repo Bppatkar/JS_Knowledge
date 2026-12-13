@@ -1553,3 +1553,73 @@ Yaad rakhein:
    Answer: Floyd-Warshall Algorithm.
    Reason: Yeh matrix par all-pairs shortest paths efficiently express karta hai; iska time O(V^3) aur space O(V^2) hai.
 */
+
+//=============================================================
+//! Spanning Tree
+//? Spanning Tree: ye ek subgraph hai jo original graph ke saare vertices/node ko connect karta hai,
+//? cycle nahi banata, and
+//? exactly n-1 edges hoti hai, jisme n is number of vertices/node in the graph.
+
+// Spanning tree ka use minimum spanning tree (MST) find karne ke liye hota hai, jisme hame graph ke saare vertices ko connect karna hota hai with minimum total edge weight, and cycle nahi banani hoti. Minimum spanning tree ka use network design, clustering, and other optimization problems mein hota hai.
+
+//* all nodes -- connected ---- no cycle  -- n-1 edges
+
+//* Minimum Spanning Tree (MST) ka mtlb hai ki, original graph ke kai sare spanning trees ho skte hai, lekin unme se jis kisi bhi spanning tree ka total edge weight minimum ho [kai sare spanning tree bana lo and sbhi ke total weight count kro jiska sbse kam ho wo jyada better hai], usko minimum spanning tree (MST) kehte hai. MST ka use network design, clustering, and other optimization problems mein hota hai.
+
+/*
+1. Original graph (undirected; edge labels are weights):
+
+(1) ──5── (2) ──6── (4) ──9── (6)
+ │         │         │         │
+ 7         1         2         9
+ │         │         │         │
+(3)───────(3)──2── (4)         │
+ │                   │         │
+ 6                   3         8
+ │                   │         │
+(5)─────────────────(5)───────(6)
+
+Edges ko clearly dekhne ke liye:
+  (1)-(2): 5     (1)-(3): 7     (2)-(3): 1
+  (2)-(4): 6     (3)-(4): 2     (3)-(5): 6
+  (4)-(5): 3     (4)-(6): 9     (5)-(6): 8
+
+2. Is graph ka minimum spanning tree (MST):
+
+          (2)               (4)
+           │                 │
+           │                 │
+          (3)───────────────(5)
+         /                   \
+        /                     \
+      (1)                    (6)
+
+n-1 edges : original graph mein 6 nodes hain, to MST mein 5 edges honi chahiye because we need n-1 edges.
+yaha koi cycle nahi ban rha hai, aur saare nodes connect ho rahe hain, aur total weight minimum hai.
+
+MST ke edges and weights [jo ki orignal graph mein the]: (1)-(2):5, (2)-(3):1, (3)-(4):2, (4)-(5):3, (5)-(6):8
+
+ham koi bhi edges MST ke liye original graph mein se choose kar sakte hain, bas ye dhyan rakhna hai ki cycle na bane aur saare nodes connect ho jayein, aur total weight minimum ho.
+
+minimum weight mtlb jaise abhi hamne choose kiya (1)-(2):5, (2)-(3):1, (3)-(4):2, (4)-(5):3, (5)-(6):8, to total weight = 5+1+2+3+8 = 19, aur ye minimum hai.
+aise hi minimum hona chahiye.
+
+///! Why do we call it a "Tree" and "Spanning"?
+to iska reason ye hai ki tree ek aisa graph hai jisme cycle nahi hoti, aur spanning ka matlab hai ki ye original graph ke saare vertices ko cover karta hai, means ye original graph ke saare nodes ko connect karta hai, aur cycle nahi banata, aur exactly n-1 edges hoti hai, jisme n is number of vertices/node in the graph.
+
+
+///! Why Minimum Spanning Tree (MST) is important, and what are its use cases?
+1. Network  
+2. Routing
+3. Broadcasting
+4. Infrastructure Design (roads, pipelines, electrical grids)
+
+///! Like Interviewer tumse puche ki hme ek graph given hai, aur hame uska minimum spanning tree find karna hai ya fir minimum cost to connect all the nodes find krna hai, to aap kaunsa algorithm use karoge?
+Answer: We have some formal Algorithms to find Minimum Spanning Tree (MST) like 
+1. Prim's Algorithm
+2. Kruskal's Algorithm (iska pre-requisite Disjoint Set Union (DSU) ya Union-Find data structure ka use karna hota hai to wo padhege iske phle)
+*/
+
+//=============================================================
+//! Prim's Algorithm (Minimum Spanning Tree)
+

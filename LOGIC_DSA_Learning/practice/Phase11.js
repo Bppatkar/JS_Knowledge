@@ -1144,8 +1144,8 @@ shortestPathOnWeightedGraphDijkstra(graph, 0, 5); // source node is 0 and target
 //! Humne upar dekha, unweighted graph ka concept for finding shortest path using BFS, and weighted graph ka concept for finding shortest path using Dijkstra's Algorithm, now we see same thing but in wieghted graph with negative weights using Bellman-Ford Algorithm [ye algorithm greedy approach ka use nahi krta hai, ye algorithm dynamic programming ka use krta hai mtlb aise dp mein hm optimize krne k liye koi data structure use nahi krte hai, but yaha par hm optimization krne k distanceArr update ho rha hai ya nahi check kr rhe hai, aur ye process ham n-1 times krte hai, agar n times krege to cycle ban jayegi, and ye process tab tk repeat krta hai jab tk hum target node tk nahi pahuch jate ya fir distanceArr update hona band nahi ho jata, and ye algorithm negative weight cycle ko detect krne ke liye bhi use hota hai, agar graph mein negative weight cycle hai to hame -Infinity return karna hai, aur agar nahi hai to hame distanceArr[target] return karna hai.]
 
 
-function shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(graph, source, target) {
-  let n = Object.keys(graph).length;
+function shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(n, graph, source, target) {
+
   let distanceArr = new Array(n).fill(Infinity);
   distanceArr[source] = 0; // distance of source node from itself is 0
 
@@ -1159,9 +1159,9 @@ function shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(graph, source
 
     //   ab dekho hame to n-1 times relax krna hai, but maan lo ki jaise hame yaha pr 0 se 6 tk means total 7 nodes hai to hame n-1 means 7-1=6 times relax krna hai, but maan lo ki 4th time mein hame shortest path mil gyi to 5th and 6th time mein distanceArr update nahi hoga, to isiliye hame ye check karna hai ki kya distanceArr update ho rha hai ya nahi, agar update ho rha hai to continue krdo, aur agar update nahi ho rha hai to break krdo, means shortest path mil chuki hai. isiliye flag lagayege 'updated'
 
+    let updated = false; // initially updated is false, means distanceArr update nahi hua hai
 
     for (let [from, to, weight] of graph) {
-      let updated = false; // initially updated is false, means distanceArr update nahi hua hai
       if (distanceArr[from] !== Infinity && distanceArr[from] + weight < distanceArr[to]) {
         distanceArr[to] = distanceArr[from] + weight; // update the distance of the to node from source node {0+6< Infinity, so update krdo, 6}
         updated = true; // distanceArr update ho gya hai
@@ -1191,7 +1191,7 @@ function shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(graph, source
     if (distanceArr[from] !== Infinity && distanceArr[from] + weight < distanceArr[to]) {
       // agar ye condition true hoti jayegi to iska matlab hai ki graph mein negative weight cycle hai, to hame -Infinity ya null return kar denge, aur agar nahi hai to hame distanceArr[target] return karna hai.
       console.log("Graph has negative weight cycle");
-      return null; // ya fir -Infinity return kar denge, because target tak negative cycle pahunchta hai, isliye finite shortest path nahi hai.
+      return -Infinity; // ya fir null return kar denge, because target tak negative cycle pahunchta hai, isliye finite shortest path nahi hai.
     }
   }
 
@@ -1221,9 +1221,9 @@ const graphWithNegativeWeightsAdjList = [
   [3, 1, 0]
 ]
 
-shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(graphWithNegativeWeights, 0, 6); // source node is 0 and target node is 6
+shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(7, graphWithNegativeWeights, 0, 6); // source node is 0 and target node is 6
 
-shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(graphWithNegativeWeightsAdjList, 0, 3); // source node is 0 and target node is 3, and graph has negative weight cycle, so return -Infinity or null, because target node is reachable from negative weight cycle, so finite shortest path does not exist.
+shortestPathOnWeightedGraphWithNegativeWeightsBellmanFord(4, graphWithNegativeWeightsAdjList, 0, 3); // source node is 0 and target node is 3, and graph has negative weight cycle, so return -Infinity or null, because target node is reachable from negative weight cycle, so finite shortest path does not exist.
 
 //* ==================================================
 
@@ -1452,6 +1452,104 @@ function floydWarshall(vertces, graph) {
 
   // console.log("Final distanceArr:", distanceArr);
 
+  // Negative weight cycle check: agar diagonal element < 0 ho jaye
+  for (let i = 0; i < vertces; i++) {
+    if (distanceArr[i][i] < 0) {
+      console.log("Graph has negative weight cycle");
+      return null;
+    }
+  }
+
+  return distanceArr;
+
 }
 
 floydWarshall(4, graphForFloydWarshall); // 4 is total number of vertices in the graph
+
+//=============================================================
+
+//! Comparing Above All 4 Shortest Path Graph Algorithm
+/*
+Comparison: V = vertices/nodes, E = edges.
+
+1. BFS (Breadth-First Search)
+   - Kaise kaam karta hai: Queue se nodes ko level-by-level explore karta hai; pehli baar node par pahunchne par uska minimum number of edges wala route milta hai.
+   - Kab use karein: Unweighted graph, ya jab sabhi edges ka weight same ho. Yeh single-source shortest path ke liye hai.
+   - Complexity: Time O(V + E), space O(V).
+   - Negative edges: Weighted edges ko unke costs ke hisaab se compare nahi karta.
+   - Negative cycle: Detect nahi karta.
+   - Advantage: Chhote aur unweighted graphs ke liye simple aur fast.
+   - Drawback: Alag-alag edge weights hon to minimum total cost wala route nahi dhoondh sakta.
+   - Better kab: Graph unweighted/equal-weight ho; is case mein yeh weighted-graph algorithms se simpler hai.
+
+2. Dijkstra's Algorithm
+   - Kaise kaam karta hai: Greedy approach se har baar minimum tentative distance wala node chunta hai, phir uske neighbors ki distances relax karta hai; aam taur par min-heap/priority queue use hoti hai.
+   - Kab use karein: Non-negative weighted graph mein ek source se shortest paths ke liye.
+   - Complexity: Min-heap/priority queue ke saath aam taur par time O((V + E) log V), space O(V).
+   - Negative edges: Support nahi karta; negative edge hone par result galat ho sakta hai.
+   - Negative cycle: Detect nahi karta.
+   - Advantage: Non-negative weighted graphs mein aam taur par Bellman-Ford se faster.
+   - Drawback: Negative edge weights ke liye sahi choice nahi.
+   - Better kab: Weights non-negative hon aur ek source se paths chahiye.
+
+3. Bellman-Ford Algorithm
+   - Kaise kaam karta hai: Sabhi edges ko maximum V - 1 baar relax karta hai; ek aur pass se reachable negative-weight cycle check karta hai.
+   - Kab use karein: Negative edge weights ho sakti hain aur ek source se shortest paths chahiye.
+   - Complexity: Time O(V x E), space O(V).
+   - Negative edges: Support karta hai.
+   - Negative cycle: Source se reachable negative-weight cycle detect karta hai. Cycle ke through reachable affected destinations ka finite shortest path nahi hota.
+   - Advantage: Negative edges handle karta hai aur reachable negative cycle detect kar sakta hai.
+   - Drawback: Dijkstra se slower; sirf ek source se reachable negative cycles check karta hai.
+   - Better kab: Single-source problem mein negative edges hon.
+
+4. Floyd-Warshall Algorithm
+   - Kaise kaam karta hai: Har vertex ko intermediate node maan kar har pair (i, j) ke liye direct distance aur i-to-k-to-j route compare karta hai.
+   - Kab use karein: Har source se har destination tak shortest distances chahiye (all-pairs); chhote ya dense graphs mein useful.
+   - Complexity: Time O(V^3), space O(V^2).
+   - Negative edges: Support karta hai.
+   - Negative cycle: Detect kar sakta hai; agar kisi node i ke liye distance[i][i] < 0 ho, to graph mein negative cycle hai. Cycle se affected pairs ka finite shortest distance nahi hota.
+   - Advantage: Ek run mein sabhi node-pairs ki shortest distances nikalta hai.
+   - Drawback: Bade sparse graphs ke liye O(V^3) time aur O(V^2) space mehenga ho sakta hai.
+   - Better kab: All-pairs shortest paths chahiye aur graph itna chhota ho ki O(V^3) acceptable ho.
+
+Kaunsa better hai?
+- Unweighted/equal-weight graph, single source: BFS.
+- Non-negative weighted graph, single source: Dijkstra.
+- Negative edges, single source: Bellman-Ford.
+- Har node-pair ke shortest paths: Floyd-Warshall.
+- Koi ek algorithm hamesha best nahi hota; graph ke weights aur single-source vs all-pairs requirement ke hisaab se choose karein.
+
+Yaad rakhein:
+- BFS, Dijkstra aur Bellman-Ford single-source algorithms hain; Floyd-Warshall all-pairs algorithm hai.
+- Negative edge ka hona negative cycle hone ke barabar nahi. Bellman-Ford reachable negative cycle detect karta hai; Floyd-Warshall all-pairs calculation mein negative cycle ko diagonal distance check se detect karta hai.
+*/
+
+//! Practice Questions: Which Shortest-Path Algorithm Fits?
+/*
+///! 1. Question: Unweighted graph mein shortest path find karne ke liye kaunsa algorithm use karoge?
+   Answer: BFS.
+   Reason: BFS level-by-level explore karta hai, isliye minimum number of edges wala path pehle milta hai.
+
+///! 2. Question: Weighted graph hai aur saare edge weights non-negative hain. Single source se shortest paths kaise find karoge?
+   Answer: Dijkstra's Algorithm.
+   Reason: Min-heap/priority queue ki madad se har step par minimum-distance node process karta hai.
+
+///! 3. Question: Weighted graph mein negative edge weights hain. Single source se shortest paths ke liye kya use karoge?
+   Answer: Bellman-Ford Algorithm.
+   Reason: Yeh negative edges support karta hai aur source se reachable negative-weight cycle detect bhi kar sakta hai.
+
+///! 4. Question: Har node se har doosre node tak shortest distance chahiye. Kaunsa algorithm fit hai?
+   Answer: Floyd-Warshall Algorithm.
+   Reason: Yeh ek run mein all-pairs shortest distances calculate karta hai; negative edges allowed hain, par affected pairs ke liye negative cycle nahi honi chahiye.
+
+///! 5. Question: Graph mein negative-weight cycle hai ya nahi, yeh kaise check karoge?
+   Answer: Bellman-Ford se chosen source se reachable negative cycle check karo. Agar graph ke kisi bhi hissa mein cycle check karni ho, to har component cover karna (jaise super-source use karna) ya Floyd-Warshall ke baad diagonal distance[i][i] < 0 check karna hoga.
+
+///! 6. Question: Bahut bade graph mein jaldi single-source result chahiye. Kaunsa algorithm choose karoge?
+   Answer: Agar edge weights non-negative hain, to min-heap/priority queue ke saath Dijkstra.
+   Reason: Yeh aam taur par Bellman-Ford se faster hai. Agar graph unweighted ho, to BFS use karo. Negative edges hon to Dijkstra sahi nahi hai.
+
+///! 7. Question: Graph chhota, dense, aur adjacency-matrix form mein hai; sabhi node-pairs ke shortest paths chahiye. Kya use karoge?
+   Answer: Floyd-Warshall Algorithm.
+   Reason: Yeh matrix par all-pairs shortest paths efficiently express karta hai; iska time O(V^3) aur space O(V^2) hai.
+*/

@@ -1609,13 +1609,13 @@ to iska reason ye hai ki tree ek aisa graph hai jisme cycle nahi hoti, aur spann
 
 
 ///! Why Minimum Spanning Tree (MST) is important, and what are its use cases?
-1. Network  
+1. Network
 2. Routing
 3. Broadcasting
 4. Infrastructure Design (roads, pipelines, electrical grids)
 
 ///! Like Interviewer tumse puche ki hme ek graph given hai, aur hame uska minimum spanning tree find karna hai ya fir minimum cost to connect all the nodes find krna hai, to aap kaunsa algorithm use karoge?
-Answer: We have some formal Algorithms to find Minimum Spanning Tree (MST) like 
+Answer: We have some formal Algorithms to find Minimum Spanning Tree (MST) like
 1. Prim's Algorithm
 2. Kruskal's Algorithm (iska pre-requisite Disjoint Set Union (DSU) ya Union-Find data structure ka use karna hota hai to wo padhege iske phle)
 */
@@ -1623,3 +1623,218 @@ Answer: We have some formal Algorithms to find Minimum Spanning Tree (MST) like
 //=============================================================
 //! Prim's Algorithm (Minimum Spanning Tree)
 
+//* Aim or Purpose:-
+//? Ye algorithm MST find krne ke liye use hota hai kis graph mein - "connected undirected weighted graph mein"
+
+//* Logic:-
+//? ham kisi bhi node se start kr skte hai, aur har step mein hame minimum/chepest weight edge choose krna hai mtlb greedy ho jana hai and jo already included nodes ko new node se connect kare h uske aaage badhte jana h, aur ye process tab tak repeat karenge jab tak saare nodes include na ho jayein, aur cycle na bane, aur total weight minimum ho.
+
+/*
+ like hamare pass ye graph given hai, jisme hame minimum spanning tree find karna hai using Prim's Algorithm, and start node 1 se krenge, to har step mein hame minimum weight edge choose karna hai jo already included nodes ko new node se connect kare, aur ye process tab tak repeat karenge jab tak saare nodes include na ho jayein, aur cycle na bane, aur total weight minimum ho.
+
+ (5) --------9-------- (4) --------5-------- (3) --------8-------- (6)
+  \                    | \                    /                    /
+   \4                  |1 \3                3/                   /7
+    \                  |    \                /                  /
+     (1) --------------2----- (2) -----------/------------------/
+
+ Edges:
+ (1)-(4): 1, (1)-(2): 2, (1)-(5): 4
+ (4)-(2): 3, (4)-(3): 5, (4)-(5): 9
+ (2)-(3): 3, (2)-(6): 7, (3)-(6): 8
+
+! Prim's Algorithm se MST (start node: 1)
+
+ Har baar MST ke andar ke node se bahar ke node tak jaane wali sabse chhoti edge choose karo being greedy, aur ye process tab tak repeat karo jab tak saare nodes include na ho jayein, aur cycle na bane, aur total weight minimum ho:
+
+ agar ham node 5 se start kre to ham node 4 pr jayege to weight 9 hai, agar node 5 se node 1 pr jayege to weight 4 hai ,to being greedy main minimum/cheap wala choose krunga 4 wala
+
+ fir ab 5 se 1 pr aa gae to ab hamare pass 2 raste hai, 1 se 4 ja skte hai ya fir 1 se 2 to sbse cheap weight hai 1 se 4 ka jo ki 1 hai to 1 choose kiya
+
+ab ham node 4 se node 3 ja skte hai jiska weight 5 hai ya fir node 1 se 2 jiska weight 2 hai to being greedy ham 1 se 2 wale edge ko choose karenge jiska weight 2 hai
+
+ab node 2 se node 3 ja skte hai, jiska weight 3 hai ya fir node 2 se node 6 jiska weight 7 hai to being greedy ham 2 se 3 wale edge ko choose karenge jiska weight 3 hai
+
+ab node 3 se node 6 ja skte hai jiska weight 8 hai ya fir node 2 se node 6 jiska weight 7 hai to being greedy ham 2 se 6 wale edge ko choose karenge jiska weight 7 hai
+
+ 1. (1)-(5), weight 4
+ 2. (1)-(4), weight 1
+ 3. (1)-(2), weight 2
+ 4. (2)-(3), weight 3
+ 5. (2)-(6), weight 7
+
+ Final MST:
+
+                 (4)
+                  |
+                 1|
+                  |
+    (5) ---4--- (1) ---2--- (2) ---3--- (3)
+                              |
+                             7|
+                              |
+                             (6)
+
+ MST edges: (1)-(4):1, (1)-(2):2, (2)-(3):3, (1)-(5):4, (2)-(6):7
+ Total weight = 1 + 2 + 3 + 4 + 7 = 17
+ 6 nodes ke liye (n-1) 5 edges hain, sab nodes connected hain, aur cycle nahi hai.
+
+! yahi Prim's Algorithm ka logic hai, aur isse minimum spanning tree find kiya ja sakta hai connected undirected weighted graph mein.
+
+* ham koi bhi node se start kr skte hai, and same logic follow karenge, like hamne abhi 5 se start kiya tha , lets say ham node 3 se start krte hai to
+
+ node 3 se ham node 4 ja skte , node 2 ja skte ya node 6 to sbse kam/cheap weight hai node 2 ka which is 3, to 3 se 2 wale edge ko choose kiya
+
+ab node 2 se node 1 ja skte ya node 6, to sbse kam/cheap weight hai node 1 ka which is 2, to 2 se 1 wale edge ko choose kiya
+
+ab ham node 1 se , node 2 se , node 3 se kahin se kahin v ja skte hai, to sbse kam/cheap weight hai node 4 ka which is 1, to 1 se 4 wale edge ko choose kiya
+
+Ab node 4 or node 1 se node 5 choose kr skte hai ya fir, node 2 or node 3 se node 6 choose kr skte hai, to sbse kam/cheap weight hai node 5 ka which is 4, to 1 se 5 wale edge ko choose kiya
+
+ab lagbhag sare nodes connect ho gae hai bs node 6 bacha to node 2 ya node 3 se node 6 ja skte hai, to sbse kam/cheap weight hai node 2 se node 6 ka which is 7, to 2 se 6 wale edge ko choose kiya
+
+ final MST:
+
+                 (4)         (3)
+                  |          |
+                  |1         |3
+                  |          |
+       (5)---4---(1)----2---(2)
+                             |
+                            7|
+                             |
+                            (6)
+MST edges: (1)-(4):1, (1)-(2):2, (2)-(3):3, (1)-(5):4, (2)-(6):7
+Total weight = 1 + 2 + 3 + 4 + 7 = 17
+6 nodes ke liye (n-1) 5 edges hain, sab nodes connected hain, aur cycle nahi hai.
+
+! Hme bar bar cheap/smallest use krna pad rha hai yahan and ham greedy bhi hai to smallest ke liye ham min-heap/priority queue use karenge, aur har step mein minimum weight edge choose karenge jo already included nodes ko new node se connect kare, aur ye process tab tak repeat karenge jab tak saare nodes include na ho jayein, aur cycle na bane, aur total weight minimum ho.
+
+*/
+
+// ! Code for Prim's Algorithm (Minimum Spanning Tree)
+// we use Min-Heap/priority queue to find minimum weight edge in each step, and we use greedy approach to choose minimum weight edge which connects already included nodes to new node, and we repeat this process until all nodes are included, and no cycle is formed, and total weight is minimum.
+
+class MinPriorityQueue {
+  constructor(config) {
+    // config.priority is a callback: (elem)=> priority
+    this.priority = config.priority;
+    this.heap = [];
+  }
+
+  isEmpty() {
+    return this.heap.length === 0;
+  }
+
+  peek() {
+    return this.heap[0];
+  }
+
+  size() {
+    return this.heap.length;
+  }
+
+  enqueue(elem) {
+    this.heap.push(elem);
+    this.heapifyUp(this.heap.length - 1);
+  }
+
+  dequeue() {
+    if (this.heap.length === 0) return null;
+    if (this.heap.length === 1) return this.heap.pop();
+
+    let min = this.heap[0];
+    this.heap[0] = this.heap.pop();
+    this.heapifyDown(0);
+    return min;
+  }
+
+  heapifyUp(idx) {
+    while (idx > 0) {
+      let parentIdx = Math.floor((idx - 1) / 2);
+
+      if (this.priority(this.heap[idx]) >= this.priority(this.heap[parentIdx])) break;
+
+      // if less than parent, swap
+      [this.heap[idx], this.heap[parentIdx]] = [this.heap[parentIdx], this.heap[idx]];
+      idx = parentIdx;
+    }
+  }
+
+  heapifyDown(idx) {
+    let heapLength = this.heap.length;
+
+    while (true) {
+      let leftIdx = 2 * idx + 1;
+      let rightIdx = 2 * idx + 2;
+      let smallestIdx = idx;
+
+      if (leftIdx < heapLength && this.priority(this.heap[leftIdx]) < this.priority(this.heap[smallestIdx])) {
+        smallestIdx = leftIdx;
+      }
+
+      if (rightIdx < heapLength && this.priority(this.heap[rightIdx]) < this.priority(this.heap[smallestIdx])) {
+        smallestIdx = rightIdx;
+      }
+
+      if (smallestIdx !== idx) {
+        // swap
+        [this.heap[idx], this.heap[smallestIdx]] = [this.heap[smallestIdx], this.heap[idx]];
+        idx = smallestIdx;
+      } else { break; }
+    }
+  }
+}
+
+function primsMST(n, graph) {
+  let visited = new Array(n).fill(false);
+
+  let pq = new MinPriorityQueue({ priority: (x) => x[1] }) // x[1] is weight (we have to prioritize by weight and choose minimum weight edge)
+
+  pq.enqueue([0, 0]); // start from node 0 with weight 0
+
+  let edgesUsed = 0; // we need to use n-1 edges to connect all nodes in MST because we dont want cycle, and we want to connect all nodes, so we need n-1 edges
+  let mstCostOrTotalWeight = 0;
+
+  while (!pq.isEmpty() && edgesUsed < n) {
+    let [node, weight] = pq.dequeue();
+
+    if (visited[node]) continue; // if already visited, skip
+    visited[node] = true; // mark as visited
+
+    edgesUsed++;
+
+    mstCostOrTotalWeight += weight; // add weight to total cost
+
+    // adding all edges from this node to the priority queue to explore next
+    for (let [nextNode, nextWeight] of graph[node]) {
+      if (!visited[nextNode]) {
+        pq.enqueue([nextNode, nextWeight]); // add to priority queue
+      }
+    }
+  }
+
+  return mstCostOrTotalWeight;
+}
+
+const graphforPrim = [
+  // [node , weight]
+  [[1, 4], [2, 2], [3, 5]], // node 0 to other nodes and their weights
+  [[0, 4], [3, 1]],
+  [[0, 2], [3, 3]],
+  [[1, 1], [2, 3]]
+]
+
+const graphforPrim2 = [
+  // [node , weight]
+  [[1, 2], [3, 1], [4, 4]], // node 0 to other nodes and their weights
+  [[0, 2], [3, 3], [2, 3], [5, 7]], // node 1 to other nodes and their weights
+  [[1, 3], [3, 5], [5, 8]], // node 2 to other nodes and their weights
+  [[0, 1], [4, 9], [2, 5], [1, 3]], // node 3 to other nodes and their weights
+  [[0, 4], [3, 9]], // node 4 to other nodes and their weights
+  [[1, 7], [2, 8]] // node 5 to other nodes and their weights
+];
+
+console.log(primsMST(4, graphforPrim)); // 4 is total number of vertices/edges in the graph and answer is 6 which is total weight of minimum spanning tree (MST)
+
+console.log(primsMST(6, graphforPrim2)); // 6 is total number of vertices/edges in the graph and answer is 17 which is total weight of minimum spanning tree (MST)

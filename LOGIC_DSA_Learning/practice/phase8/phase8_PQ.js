@@ -169,6 +169,85 @@ class MaxPriorityQueueusingHeap {
 // console.log(pqueueWithHeap.dequeue()); // { val: 'Headache', priority: 3 }
 // console.log(pqueueWithHeap.dequeue()); // { val: 'Fever', priority: 1 }
 
+//! Min Priority Queue using Heap
+class MinPriorityQueueusingHeap {
+  constructor() {
+    this.heap = [];
+  }
+
+  enqueue(elem) {
+    this.heap.push(elem);
+    this.heapifyUp(this.heap.length - 1);
+  }
+
+  dequeue() {
+    if (this.heap.length === 0) return null;
+    if (this.heap.length === 1) return this.heap.pop();
+
+    let min = this.heap[0];
+    this.heap[0] = this.heap.pop();
+    this.heapifyDown(0);
+    return min;
+  }
+
+  heapifyUp(idx) {
+    while (idx > 0) {
+      let parentIdx = Math.floor((idx - 1) / 2);
+      // Min Heap: agar child parent se chhota hai to swap, warna ruk jao
+      if (this.heap[idx].priority >= this.heap[parentIdx].priority) break;
+      this.swap(idx, parentIdx);
+      idx = parentIdx;
+    }
+  }
+
+  heapifyDown(idx) {
+    let heapLength = this.heap.length;
+
+    while (true) {
+      let left = (2 * idx) + 1;
+      let right = (2 * idx) + 2;
+
+      let smallest = idx;
+
+      if (left < heapLength && this.heap[left].priority < this.heap[smallest].priority) {
+        smallest = left;
+      }
+      if (right < heapLength && this.heap[right].priority < this.heap[smallest].priority) {
+        smallest = right;
+      }
+
+      if (smallest !== idx) {
+        this.swap(idx, smallest);
+        idx = smallest;
+      } else { break; }
+    }
+  }
+
+  swap(i, j) {
+    [this.heap[i], this.heap[j]] = [this.heap[j], this.heap[i]];
+  }
+
+  peek() {
+    return this.heap.length > 0 ? this.heap[0] : null;
+  }
+
+  isEmpty() {
+    return this.heap.length === 0;
+  }
+  size() {
+    return this.heap.length;
+  }
+}
+
+// const minPQ = new MinPriorityQueueusingHeap();
+// minPQ.enqueue('Fever', 1);
+// minPQ.enqueue('Accident', 5);
+// minPQ.enqueue('Headache', 3);
+
+// console.log(minPQ.dequeue()); // { val: 'Fever', priority: 1 }
+// console.log(minPQ.dequeue()); // { val: 'Headache', priority: 3 }
+// console.log(minPQ.dequeue()); // { val: 'Accident', priority: 5 }
+
 //! MIMP - Choosing Min or Max ....?
 /* 
 | Chahiye       | Heap  | Logic                                                               |

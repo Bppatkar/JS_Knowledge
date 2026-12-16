@@ -1943,17 +1943,22 @@ Edges (node-node: weight):
   ! RANK -  rank mtlb ki kis set mein kitne nodes hai,
   jaise abhi set0 se set5 tak 6 set banaye hamne to sbhi ki rank initally 0 maan lo ya 1 maan lo, 1 maan skte hai qki sbhi sets mein 1 value hai, ya inital manna hai to 0 bhi maan skte hai,
 
-  ab edge 1 to edge 0 se connect hai, mtlb is set mein 2 nodes hai to to agar inki rank nikale , agar inital 1 rank rha hoga to 1+1 =2 , qki total 2 nodes hai, to nodes to 2 hai set mein and rank hai 2
-  agar inital 0 rank leke chale hote to 0+1 = 1, ab is set mein 2 nodes hai, and rank hai 2
+  ab edge 1 to edge 0 se connect hai, mtlb is set mein 2 nodes hai to to agar inki rank nikale , 
+  
+  agar inital 1 rank rkha hoga to 1+1 =2 , qki new node connect hue to total 2 nodes hai, to nodes to 2 hai set mein and rank bhi 2
 
-  ab hamne select kiya tha edge 1 jiski rank 2 hai, and edge 2 jiski rank 1 hai, to jiski rank kam hoti hai wo jyada rank wale set mein merge ho jata hai, to edge 2 wale set ko edge 1 wale set mein merge kr denge,
+  agar inital 0 rank leke chale hote to 0+1 = 1, ab is set mein 2 nodes hai, par initally 0 se suru tha to 0+1 = 1 to rank bhi 1
+
+  ab hamne initally 1 maan k chalte hai sbhi k liye ok, to hamne select kiya tha edge 1 jiski rank 2 hai (because of 0 and 1 node connect hone pr 0+1=1 ho gae h na), and edge 2 jiski rank 1 hai, to jiski rank kam hoti hai wo jyada rank wale set mein merge ho jata hai, to edge 2 wale set ko edge 1 wale set mein merge kr denge,
 
   and dono set ko merge kr denge and wo graph me aisa dikhega [newly set - visually]
 
               (0)
              /   \
           (1)    (2)
-  and now rank of this set is 3, because total 3 nodes are there in this set, and rank is 3
+  
+and ab rank update ho jayegi, edge 1 wale set ki rank 2 hai, and edge 2 wale set ki rank 1 hai, to ab dono set merge ho gaye to rank ho gayi 3
+
  ! lower rank set, get attached to greater rank set
 
   ab maan lo edge 2 and edge 3 ko choose kiya to , find method - dono diff set ke hai, union hoga to rank ho jayegi 4, and graph me aisa dikhega [newly set - visually]

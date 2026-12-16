@@ -1841,6 +1841,7 @@ console.log(primsMST(6, graphforPrim2)); // 6 is total number of vertices/edges 
 
 //=============================================================
 
+
 //! Disjoint Set (Find & Union) (DSU) or Union-Find Data Structure
 // ham ye padhege because iska use Kruskal's Algorithm mein hota hai
 //! ab question hai ki, Kruskal's Algorithm kya hai...?
@@ -1897,7 +1898,7 @@ ye set hamne mathematically representation banaye hai, ham linkedlist bhi use kr
 
 
  !Why we are learning Set & Union ....?
-* Answer is- Find & Union operation is very helpful to "detect cycle inside a graph"
+- Answer is- Find & Union operation is very helpful to "detect cycle inside a graph"
 */
 
 /*
@@ -1939,27 +1940,27 @@ Edges (node-node: weight):
           (1)
 
   ab maan lo hamne edge 1 and edge 2 choose kiya to dono node ko find operation lagaya to pta chala ki dono node diff set mein belong krte hai, to union operation lagayenge but phle "RANK" ka concept smjho,
-  ! RANK - rank ka matlab tree ki height (depth) se hota hai
+  ! RANK -  rank mtlb ki kis set mein kitne nodes hai,
+  jaise abhi set0 se set5 tak 6 set banaye hamne to sbhi ki rank initally 0 maan lo ya 1 maan lo, 1 maan skte hai qki sbhi sets mein 1 value hai, ya inital manna hai to 0 bhi maan skte hai,
 
-  initially sabhi sets mein 1 node hai toh sabki rank 0 hoti hai.
-  Jab do sets merge hote hain toh kam rank (chhoti height) wala tree zyada rank (badi height) wale tree ke neeche lagta hai. 
-  * Rank sirf tab +1 badhti hai jab dono sets ki rank "equal" ho!
+  ab edge 1 to edge 0 se connect hai, mtlb is set mein 2 nodes hai to to agar inki rank nikale , agar inital 1 rank rha hoga to 1+1 =2 , qki total 2 nodes hai, to nodes to 2 hai set mein and rank hai 2
+  agar inital 0 rank leke chale hote to 0+1 = 1, ab is set mein 2 nodes hai, and rank hai 2
 
-  ab hamne select kiya tha edge 1 jiski rank 1 hai, and edge 2 jiski rank 0 hai, to jiski rank kam hoti hai wo jyada rank wale set mein merge ho jata hai, to edge 2 wale set ko edge 1 wale set mein merge kr denge,
+  ab hamne select kiya tha edge 1 jiski rank 2 hai, and edge 2 jiski rank 1 hai, to jiski rank kam hoti hai wo jyada rank wale set mein merge ho jata hai, to edge 2 wale set ko edge 1 wale set mein merge kr denge,
 
   and dono set ko merge kr denge and wo graph me aisa dikhega [newly set - visually]
 
               (0)
              /   \
           (1)    (2)
-  and now rank of this set is 1, because total 3 nodes are there in this set, and rank is 1 because rank diff thi na, same hoti to rank +1 hoti, but here rank diff thi to rank same hi rahi, and abhi bhi rank 1 hi hai
-  * lower rank set, get attached to greater rank set
+  and now rank of this set is 3, because total 3 nodes are there in this set, and rank is 3
+ ! lower rank set, get attached to greater rank set
 
-  ab maan lo edge 2 and edge 3 ko choose kiya to , find method - dono diff set ke hai, union hoga to rank same hi rahegi 1, and graph me aisa dikhega [newly set - visually]
+  ab maan lo edge 2 and edge 3 ko choose kiya to , find method - dono diff set ke hai, union hoga to rank ho jayegi 4, and graph me aisa dikhega [newly set - visually]
 
-               (0)
-              / | \
-            (1)(2)(3)
+             (0)
+            / | \
+          (1)(2)(3)
 
    aise hi same edge 3, and edge 4 ka and edge 4 and edge 5 ka
 
@@ -1971,8 +1972,8 @@ Edges (node-node: weight):
 
   and last agar edge 2 and edge 5 lenge to find method- edge 2 to diff set mein hai, and edge 5 diff set main hai isiliye union ho jayega and there is no cycle ok
 
-  //===================================================================
-  * Now ab ye sb code mein kaise krenge wo dekho
+  ===================================================================
+ ! Now ab ye sb code mein kaise krenge wo dekho
 
   but remember one thing - ham aise set mein connection bana k rakhege to we need linkedlist, but better way to handle this is to use Array,
 
@@ -1982,7 +1983,7 @@ Edges (node-node: weight):
   ye 1st wala unionFind array, and hamne upar bataya tha ki each node apne set mein hai, means wo khud ko hi represent kr rha hai, mtlb 0 is diff set, 1 is diff set, 2 is diff set etc..
   !agar ye sb independent set hai to inka root/parent kon hai...?
 
-  * to answer is, root/parent of each node is itself, means 0 ka parent 0 hai, 1 ka parent 1 hai, 2 ka parent 2 hai, and so on, to initially unionFind array mein sare nodes ka root/parent store krenge
+? to answer is, root/parent of each node is itself, means 0 ka parent 0 hai, 1 ka parent 1 hai, 2 ka parent 2 hai, and so on, to initially unionFind array mein sare nodes ka root/parent store krenge
 
 
         ┌──────────┬───┬───┬───┬───┬───┬───┐
@@ -2023,10 +2024,7 @@ and graphically visualize kre to aise dikhega
 
   -------------------------------------------------
   now we take other edge , edge 1 and edge 2
-
-  to find method - edge 1 hai, node 0 wale set mein, and edge 2 hai diff set mein, now we check ki dono ki rank kya hai, edge 1 wale set ki rank 1 hai, and edge 2 wale set ki rank 0 hai, so they both (rank) are diff to update nahi hogi
-
-  to lower rank set (rank 0) ko higher rank set (rank 1) mein merge kr denge because dono ki rank equal nahi hai (1 !== 0) isiliye tree ki height nahi badhegi aur rank 1 hi rhegi, means edge 2 wale set ko edge 1 wale set mein merge kr denge, and rank wahi rehegi 1, to dono array aise dikhenge
+  to find method - edge 1 hai, node 0 wale set mein, and edge 2 hai diff set mein, now we check ki dono ki rank kya hai, edge 1 wale set ki rank 1 hai, and edge 2 wale set ki rank 0 hai, to lower rank set ko higher rank set mein merge kr denge, means edge 2 wale set ko edge 1 wale set mein merge kr denge, and rank update ho jayegi 2, to dono array aise dikhenge
 
    unionFind array
         ┌──────────┬───┬───┬───┬───┬───┬───┐
@@ -2040,7 +2038,7 @@ and graphically visualize kre to aise dikhega
         ┌──────────┬───┬───┬───┬───┬───┬───┐
         │ Node     │ 0 │ 1 │ 2 │ 3 │ 4 │ 5 │
         ├──────────┼───┼───┼───┼───┼───┼───┤
-        │ Rank     │ 1 │ 0 │ 0 │ 0 │ 0 │ 0 │
+        │ Rank     │ 2 │ 0 │ 0 │ 0 │ 0 │ 0 │
         └──────────┴───┴───┴───┴───┴───┴───┘
 
    continue same thing for edges , but agar ham edge 0 and edge 2 choose krte hai to find method - dono node same set mein belong krte hai, to union nahi hoga and
@@ -2048,6 +2046,7 @@ and graphically visualize kre to aise dikhega
 
   yahi Disjoint set ka logic hai, aur iska use Kruskal's Algorithm mein hota hai, jisme hame minimum spanning tree find karna hota hai, and cycle detect karna hota hai, and ye dono operation find and union ke through hota hai.
 */
+
 
 //! Krushkal's Algorithm (Minimum Spanning Tree)
 // now go to file - phase11b.js

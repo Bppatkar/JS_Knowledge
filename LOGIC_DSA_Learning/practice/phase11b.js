@@ -73,7 +73,7 @@ Edges (node-node: weight):
 now we can calculate the total weight of MST, which is 1 + 2 + 3 + 4 + 7 = 17
 */
 
-//? There is one more example in theory with actual unionFind array and rank array, with sorting in ascending order and how we are adding edges in MST and how we are ignoring edges in MST, you can check that example in  this image link - ""
+//? There is one more example in theory with actual unionFind array and rank array, with sorting in ascending order and how we are adding edges in MST and how we are ignoring edges in MST, you can check that example in this image - Folder is in practice folder, and then go to public folder and then folder called "phase11bkrushkalExample" there is image ok
 
 
 //! Now we will implement Kruskal's Algorithm in code

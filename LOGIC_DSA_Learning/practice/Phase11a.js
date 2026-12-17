@@ -2051,7 +2051,936 @@ and graphically visualize kre to aise dikhega
 
   yahi Disjoint set ka logic hai, aur iska use Kruskal's Algorithm mein hota hai, jisme hame minimum spanning tree find karna hota hai, and cycle detect karna hota hai, and ye dono operation find and union ke through hota hai.
 */
-
+//=================================================
 
 //! Krushkal's Algorithm (Minimum Spanning Tree)
-// now go to file - phase11b.js
+//* this algorithm is used to find MST in "Connected Undirected Weighted Graph" and it is a "Greedy Algorithm" same as Prim's Algorithm, but here we use Disjoint Set Union (DSU) or Union-Find data structure to detect cycle in graph.
+
+/*
+Undirected weighted graph:
+
+                    (3) -----5----- (2) -----8----- (5)
+                   /  | \             \             /
+                9 /  1|  \3          3 \         7 /
+                 /    |    \             \       /
+               (4)---4---(0) -----2----- (1)
+
+Edges (node-node: weight):
+  (4)-(3): 9     (4)-(0): 4     (3)-(0): 1
+  (3)-(2): 5     (3)-(1): 3     (0)-(1): 2
+  (2)-(1): 3     (2)-(5): 8     (1)-(5): 7
+
+*/
+
+//! Question - we need to find MST of this given graph
+
+/*
+  ? Answer:
+
+  hamne MST ke liye phle ek method dekhi hai, jo hai Prim's Algorithm jisme ham , min-heap/priority queue ka use krke, har node ke liye minimum edge find krte hain, sbse minimum weight wala edge ko select krte hain, aur uske adjacent nodes ke liye minimum edge find krte hain, and ye process tab tak repeat hota hai jab tak sare nodes visit na ho jayein. and sabhi ko visit karne ke baad, hamare paas minimum spanning tree aa jata hai.
+
+  now we find MST using Kruskal's Algorithm,  (here we use concept of Disjoint Set Union (DSU) or Union-Find data structure, which is used to detect cycle in graph)
+  * There are some steps
+
+  1. Sort all Edges [Ascedending Order] (Whatever egdes are given in the graph, we sort them in increasing order of their weights, because we need to find minimum spanning tree, so we need to select minimum weight edges first, this is the greedy approach)
+
+  2. now after sorting, take one edge at a time [explore one by one each edge] and create Union-Find for all n-nodes,
+  if no-cycle , add in unionFind Array
+  if cycle, then ignore [skip] that edge and move to next edge
+
+  3. Stop when MST has (n-1) edges, where n is number of nodes in the graph. qki ham phle bhi padh chuke hain ki tree mein total nodes = n, and total edges = n-1, agar ham n edges hi le lenge to wo firse ghoom fir k wahi pahuchega and cycle bn jayegi and we dont want cycle in MST, so we need to take only (n-1) edges in MST.
+  --------------------------------------
+
+  now start solving [sorting edges in ascending order of their weights]
+
+  /// [node1, node2, weight]
+  0 -> 3 , weight = 1
+  0 -> 1 , weight = 2
+  1 -> 3 , weight = 3
+  1 -> 2 , weight = 3
+  0 -> 4 , weight = 4
+  3 -> 2 , weight = 5
+  1 -> 5 , weight = 7
+  2 -> 5 , weight = 8
+  4 -> 3 , weight = 9
+
+  now we go to step 2, we go to each edge one by one and use Union-Find
+
+  how many nodes we have in the graph? 6 nodes (0,1,2,3,4,5), so we need to take only (n-1) = 5 edges in MST.
+
+  to ab sorting wale edges ko ek ek karke explore karte hain aur Union-Find ka use karte hain, agar cycle nahi banta hai to us edge ko MST mein add karte hain, agar cycle banta hai to us edge ko ignore karte hain. [graph mein dekhte jana and visualise krna ok]
+
+  lets take edge [FIRST] (0,3) to abhi tak koi edge nahi liya hai, so no cycle banta hai, so we add this edge in MST.
+
+  then we take next [SECOND] edge (0,1), abhi tak koi cycle nahi banta hai, so we add this edge in MST.
+
+  then we take next edge (1,3), to yes graph mein dekhne par pta chal rha hai ki "There is a cycle" , so we ignore this edge and move to next edge (1,2)
+
+  edge [THIRD] (1,2) ko lete hain, abhi tak koi cycle nahi banta hai, so we add this edge in MST.
+  now , edge [FOURTH] (0,4) ko lete hain, abhi tak koi cycle nahi banta hai, so we add this edge in MST.
+
+  now , edge (3,2) ko lete hain, to graph mein dekhne par pta chal rha hai ki "There is a cycle" , so we ignore this edge and move to next edge (1,5)
+
+  edge [FIFTH] (1,5) ko lete hain, abhi tak koi cycle nahi banta hai, so we add this edge in MST.
+
+  hame n-1 = 5 edges mil gaye hain, so we stop here and hamara MST is ready, and the edges in MST are:
+  (0,3), (0,1), (1,2), (0,4), (1,5)
+now we can calculate the total weight of MST, which is 1 + 2 + 3 + 4 + 7 = 17
+*/
+
+//? There is one more example in theory with actual unionFind array and rank array, with sorting in ascending order and how we are adding edges in MST and how we are ignoring edges in MST, you can check that example in this image - Folder is in practice folder, and then go to public folder and then folder called "phase11bkrushkalExample" there is image ok = "LOGIC_DSA_Learning/practice/public/phase11bkrushkalExample/Sshot12-16 26.jpg"
+
+
+//! Now we will implement Kruskal's Algorithm in code
+// firstly we create unionFind class, which will have methods for union and find, and then we will implement Kruskal's Algorithm using this unionFind class.
+// Like we create classes in heap, priority queue, and other data structures, we will create a class for unionFind as well, and then we will use this class in our Kruskal's Algorithm implementation.
+
+class UnionFind {
+  constructor(numberOfNodes) {
+    this.parentRootArray = new Array(numberOfNodes).fill(0).map((_, idx) => idx); // initially each node is its own parent/root, so we fill the array with index values
+
+    this.rankArray = new Array(numberOfNodes).fill(0); // initially each node has rank 0, so we fill the array with 0s , we can start with rank 1 as well
+
+  }
+
+  // Find Method
+  find(x) {
+    if (this.parentRootArray[x] !== x) {
+      this.parentRootArray[x] = this.find(this.parentRootArray[x]); // agar given node ka parent/root khud nahi hai, to ye function recursively call hoga, aur parent/root ko find karega, and then we will do path compression, so that next time we can find the parent/root in O(1) time. 
+    }
+    return this.parentRootArray[x];
+  }
+
+  // Union Method
+  union(x, y) {
+    // firstly we have to find the parent/root of both nodes x and y, if both nodes have same parent/root, then they are in same set, and we cannot add this edge in MST, because it will create a cycle, so we return false. otherwise we will union them and return true.
+
+    let parentOfX = this.find(x);
+    let parentOfY = this.find(y);
+
+    if (parentOfX === parentOfY) return false; // cycle detected, so we cannot add this edge in MS
+
+    // we came here , means parent not equal, we need to union them using thier rank
+
+    if (this.rankArray[parentOfX] < this.rankArray[parentOfY]) {
+      this.parentRootArray[parentOfX] = parentOfY; // smaller rank attached to grater one
+    }
+    else if (this.rankArray[parentOfX] > this.rankArray[parentOfY]) {
+      this.parentRootArray[parentOfY] = parentOfX; // smaller rank attached to grater one
+    }
+    else {
+      // if both have same rank, then we can make any one as parent/root, and increase its rank by 1
+      this.parentRootArray[parentOfY] = parentOfX; // we made X as parent of Y 
+      this.rankArray[parentOfX] += 1; // so we increase the rank of X by 1
+    }
+    return true; // union done successfully, so we return true
+  }
+}
+
+//! Now we will implement Kruskal's Algorithm using this UnionFind class
+const edges = [
+  // [node1, node2, weight]
+  [0, 1, 4], [0, 2, 4], [1, 2, 2],
+  [2, 3, 3], [2, 5, 2], [2, 4, 4],
+  [3, 4, 3], [5, 4, 3]
+]
+
+function kruskalMST(edges, numberOfNodes) {
+  // firstly we sort the edges in ascending order of their weights
+  edges.sort((a, b) => a[2] - b[2]); // a[2] is weight of edge a, b[2] is weight of edge b
+
+  // now we create unionFind for all n nodes
+  const unionFind = new UnionFind(numberOfNodes);
+
+  // now we will iterate through the sorted edges and add them to MST if they do not create a cycle
+  const mstEdges = [];
+  let mstWeightCount = 0;
+
+  for (let i = 0; i < edges.length; i++) {
+    const [node1, node2, weight] = edges[i];
+
+    if (unionFind.union(node1, node2)) {
+      // if union is successful, means no cycle created, so we add this edge to MST
+      mstEdges.push([node1, node2, weight]);
+      mstWeightCount += weight;
+    }
+    // if we have already added (n-1) edges to MST, we can stop here
+    if (mstEdges.length === numberOfNodes - 1) {
+      console.log("MST Edges:", mstEdges);
+      console.log("MST Weight:", mstWeightCount);
+      break;
+    }
+  }
+}
+kruskalMST(edges, 6);
+
+/* Output:
+MST Edges: [ [ 1, 2, 2 ], [ 2, 5, 2 ], [ 2, 3, 3 ], [ 3, 4, 3 ], [ 0, 1, 4 ] ]
+MST Weight: 14
+*/
+//===========================================================
+
+//! ⭐ If you target a big FAANG , MNC company, then you "SHOULD" know both Prim's and Kruskal's Algorithm, because in interviews they can ask you to implement either of them, and they can also ask you to find MST using both algorithms, so you should know both algorithms.
+
+//===========================================================
+
+//! Prim's vs Kruskal's Algorithm [Comparison]
+
+/*
+  ! Prim's Algorithm:
+ ? 1. This algorithm is very "similar" to Dijkstra's Algorithm, we just start with a node and keep expanding to adjacent nodes and select the minimum weight edge {become greedy}, and keep adding edges to the MST until we have (n-1) edges in MST.
+
+ ? 2. This algorithm is very good for dense graphs, [lots of edges, interconnected nodes], because we can use min-heap/priority queue
+
+ ? 3. Here we start with a single source node and expand the tree from that node {and being greedy and using priority queue}, and keep adding edges to the MST until we have (n-1) edges in MST.
+
+ * 4. Basic IMP things is - "Priority Queue" + 'Visited Array' + 'Greedy Approach' + 'Keep adding edges to MST until we have (n-1) edges in MST'
+
+ ? 5. Time Complexity: O(E log V) , where E is number of edges and V is number of vertices/nodes in the graph, because we are using min-heap/priority queue to find minimum weight edge, and we are doing this for all edges in the graph means expanding through their adjacent nodes/list.
+ space complexity same for both algorithms, O(V) for visited array and O(E) for edges array, so total space complexity is O(V + E)
+ * if we  have dense graph, then that E log V will be more than E log E, so Prim's Algorithm is better for dense graphs, and Kruskal's Algorithm is better for sparse graphs.
+
+ ? 6. When we start Prim's algorithm , we need to start with a "Adjancy List + Priority Queue"
+ if we have to use prim's and we got edge list, then we need to convert that edge list into adjancy list first, and then we can use prim's algorithm.
+
+ ? 7. If edges are greater than vertices/nodes, then choose Prim's Algorithm it is better.
+
+! Kruskal's Algorithm:
+ ? 1. In This algorithm, we sort all edges in ascending order of their weights, and then we keep adding edges to the MST if they do not create a cycle, until we have (n-1) edges in MST.
+  "We dont expand a tree from single source node, we just pickup edges based on their weights and add them to MST if they do not create a cycle, until n-1 edges"
+
+  ? 2. This algorithm is very good for sparse graphs, [less edges, less interconnected nodes], because we can use union-find data structure to
+  *detect cycle in graph.
+
+ ? 3. Here we dont start with a single source node, we just sort all edges in ascending order of their weights, and then we keep adding edges to the MST if they do not create a cycle, until we have (n-1) edges in MST.
+
+ * 4. Basic IMP things is - "Union-Find Data Structure" + 'Greedy Approach' + 'Keep adding edges to MST until we have (n-1) edges in MST'.
+
+ ? 5. Time Complexity: O(E log E) , where E is number of edges in the graph, because we are sorting all edges in ascending order of their weights that's why it is E log E, because best sorting time complexity is always (n log n), and then we are doing union-find operations for all edges in the graph.
+
+ ? 6. When we start Kruskal's algorithm , we need to start with a "Edges List + Union-Find Data Structure"
+ if we have to use Kruskal's and we got adjancy list, then we need to convert that adjancy list into edges list first, and then we can use Kruskal's algorithm.
+
+ ? 7. If edges are less than vertices/nodes, then choose Kruskal's Algorithm it is better.
+*/
+
+//================================================
+
+//! Revision 
+
+/*
+///! =============================================================
+///! 1. GRAPH - BASIC REVISION
+///! =============================================================
+
+Graph ek aisi data structure hai jo objects ke beech relationships ya connections ko
+represent karti hai. Isme:
+1. Vertices ya Nodes entities ko represent karte hain.
+2. Edges vertices ke beech ke connections ko represent karte hain.
+
+Mathematical form:
+G = (V, E)
+
+jahan V = vertices ka set aur E = edges ka set hai.
+
+? Main Terms:
+1. Degree:
+   Kisi node se connected edges ki count. Undirected graph mein degree direct edge count
+   hoti hai. Directed graph mein in-degree aur out-degree alag alag hoti hain.
+
+2. In-degree:
+   Kisi node ke andar aane wali directed edges ki count.
+
+3. Out-degree:
+   Kisi node se bahar jaane wali directed edges ki count.
+
+4. Path:
+   Ek node se doosre node tak edges follow karke jaane ka route.
+   Same node se same node tak ka path cycle bhi ho sakta hai.
+
+5. Cycle:
+   Start aur end same node par ho aur beech mein edges ka ek valid loop ban raha ho.
+
+? Graph Types:
+1. Undirected Graph:
+   Edge A-B dono direction mein valid hoti hai.
+   Example: Facebook friendship, LinkedIn connection.
+
+2. Directed Graph ya Digraph:
+   A -> B ka matlab sirf A se B ja sakte hain.
+   Example: Instagram follow, YouTube channel subscription.
+
+3. Weighted Graph:
+   Har edge ke saath cost, distance, time, price ya weight hota hai.
+
+4. Unweighted Graph:
+   Edges par koi weight nahi hota. Sab edges equal cost wali maan lete hain.
+
+5. Cyclic Graph:
+   Graph mein kam se kam ek cycle exist karti hai.
+
+6. Acyclic Graph:
+   Koi cycle nahi hoti. Directed aur acyclic graph ko DAG bolte hain.
+
+7. Connected Graph:
+   Ek node se har doosre node tak koi na koi path exist karta hai.
+
+8. Disconnected Graph:
+   Graph ke andar multiple components hotey hain aur kuch nodes ek doosre se
+   reachable nahi hotey.
+
+? Important:
+Tree ek special type ka graph hai jo:
+1. Connected hota hai.
+2. Acyclic hota hai.
+3. N nodes ke liye generally N-1 edges hoti hain.
+
+Graph general ho sakta hai; woh directed/undirected, cyclic/acyclic,
+connected/disconnected kuch bhi ho sakta hai.
+
+
+///! =============================================================
+///! 2. GRAPH REPRESENTATION
+///! =============================================================
+
+Graph ko mostly do methods se represent karte hain:
+
+? 1. Adjacency List:
+Har node ke saath uske neighbors ki list store hoti hai.
+Ye sparse graph ke liye memory-efficient hoti hai.
+
+Example:
+0 -> [1, 2]
+1 -> [3]
+2 -> [3]
+3 -> []
+
+Weighted graph mein adjacency list har neighbor ke saath weight bhi store karti hai:
+[neighbor, weight]
+
+? 2. Adjacency Matrix:
+N x N matrix hoti hai jahan matrix[i][j] edge ka weight ya 1/0 represent karta hai.
+Weighted graph ke liye weight aur no-edge ke liye Infinity common convention hai.
+Dense graph ke liye matrix useful ho sakti hai.
+
+Leetcode ya coding questions mein:
+1. Edges ka array diya ho to adjacency list bana lo.
+2. Directed graph mein sirf specified direction mein edge add hoti hai.
+3. Undirected graph mein edge ko do nodes dono ke neighbors mein add karna padta hai.
+
+
+///! =============================================================
+///! 3. BFS - BREADTH FIRST SEARCH
+///! =============================================================
+
+BFS level-by-level traversal hai.
+Queue use hoti hai:
+1. Start node ko queue aur visited mein add karo.
+2. Queue se front node nikalo.
+3. Uske unvisited neighbors ko visited aur queue mein add karo.
+4. Queue empty hone tak repeat karo.
+
+BFS yaad rakhne ka simple funda:
+"Ek level complete karo, then next level."
+
+BFS ke main uses:
+1. Shortest path in unweighted graph.
+2. Level-order traversal jaisi problems.
+3. Nearest node ya minimum edges wali problem.
+4. Connected components ya valid path checking.
+
+Time complexity generally: O(V + E)
+Space complexity: O(V)
+
+
+///! =============================================================
+///! 4. DFS - DEPTH FIRST SEARCH
+///! =============================================================
+
+DFS depth tak ghuskar traversal karta hai.
+Stack ya recursion use hoti hai.
+
+Recursive DFS logic:
+1. Current node ko visited mark karo.
+2. Har unvisited neighbor par DFS call karo.
+3. Koi neighbor bach na jaye; all components ke liye loop bhi lagao.
+
+DFS yaad rakhne ka simple funda:
+"Jitna depth tak ja sakte ho, jao; phir backtrack karo."
+
+DFS ke main uses:
+1. Connected components.
+2. Cycle detection.
+3. All paths.
+4. Topological sort.
+5. Backtracking based graph problems.
+
+Time complexity generally: O(V + E)
+Space complexity: O(V), recursion stack ke कारण.
+
+
+///! =============================================================
+///! 5. BFS vs DFS QUICK REVISION
+///! =============================================================
+
+BFS:
+1. Queue.
+2. Level-wise.
+3. Minimum edges/shortest path in unweighted graph.
+4. Level order type problems.
+
+DFS:
+1. Stack ya recursion.
+2. Depth-wise.
+3. Cycle, components, paths, dependencies.
+4. Backtracking aur postorder-style processing.
+
+
+///! =============================================================
+///! 6. GRAPH CLONE
+///! =============================================================
+
+Graph clone problem mein original graph ke har node ka clone banana hota hai
+and cloned neighbors bhi original ke corresponding clone nodes hone chahiye.
+
+Sabse important point:
+Original node -> clone node mapping.
+Map use karke do cheezein ho jaati hain:
+1. Har original node ka ek hi clone milta hai.
+2. Cyclic ya already visited nodes par duplicate clone nahi banta.
+
+BFS Clone:
+1. Root ka clone bana kar Map mein original root -> clone root daalo.
+2. Queue mein original root daalo.
+3. Current node ke har neighbor ko process karo.
+4. Neighbor pehle clone nahi hua to queue mein original neighbor add karo
+   aur Map mein clone neighbor create karo.
+5. clone current ke neighbors mein clone neighbor push karo.
+
+DFS Clone:
+1. Original node ka clone create karo and Map mein store karo.
+2. Ye clone ko Map mein insert karna neighbor recursion se pehle zaroori hai,
+   warna cycle mein infinite recursion ho sakti hai.
+3. Har original neighbor ke liye recursively clone lao aur clone neighbor list mein
+   push karo.
+
+Revision line:
+"Graph clone = Map + traversal + clone neighbor connection"
+
+
+///! =============================================================
+///! 7. VALID PATH / SOURCE TO DESTINATION
+///! =============================================================
+
+Valid path problem mein edges se undirected adjacency list banate hain
+kyunki question mein A se B ka edge ho to B se A bhi valid ho sakta hai.
+
+Logic:
+1. Source ko visited aur queue/stack mein daalo.
+2. Traversal start karo.
+3. Destination milte hi true return karo.
+4. End tak nahi mila to false.
+
+BFS ya DFS dono valid hain. BFS ya DFS ka selection is problem mein distance nahi,
+sirf reachability determine karni hai.
+
+
+///! =============================================================
+///! 8. ALL PATHS FROM SOURCE TO TARGET
+///! =============================================================
+
+Adjacency list already DAG/graph form mein mil sakti hai.
+Current path ko recursion/DFS ke saath maintain karte hain.
+
+Logic:
+1. Source ko path mein add karo.
+2. Current target ke barabar ho to path copy karke result mein add karo.
+3. Sabhi neighbors par DFS/chhoti function call karo.
+4. Backtracking mein current node ko path se hatao.
+
+Backtracking isliye zaroori hai:
+Ek node ek particular path mein temporary visitor hai.
+Woh node ko remove na karo to doosre path mein extra node leak ho jayega.
+
+
+///! =============================================================
+///! 9. RECONSTRUCT ITinerary - HIERHOLZER
+///! =============================================================
+
+Itinerary problem directed tickets ka Eulerian path find karti hai:
+Har ticket/edge exactly one time use honi chahiye.
+
+Main logic:
+1. JFK se start karo.
+2. Adjacency list banakar destinations ko lexicographically sort karo.
+3. Sabse chhota destination choose karne ke liye DFS/postorder traversal karo.
+4. Chhote destinations ko pehle consume karo.
+5. Destination list empty hone ke baad current airport ko result mein push karo.
+6. Final result reverse karo.
+
+Greedy sorting se lexical smallest valid itinerary milti hai.
+Unhe key edge case: Kuch nodes par reach karne ke baad backtrack/forced finish
+ke through airport list build hoti hai; isliye immediate forward result push nahi karte.
+
+Revision line:
+"Consume edges first, add airport after/last, then reverse."
+
+
+///! =============================================================
+///! 10. CYCLE DETECTION IN UNDIRECTED GRAPH
+///! =============================================================
+
+Undirected graph mein DFS ke saath current node aur parent track karte hain.
+
+Cycle rule:
+Agar koi neighbor already visited hai aur woh immediate parent nahi hai,
+to graph mein cycle hai.
+
+Reason:
+Current ke parent edge ke alawa koi aur visited neighbor milta hai
+to dusra route wapas aa raha hai, jiski wajah se cycle ban raha hai.
+
+Self-loop bhi custom edge case ho sakti hai.
+Disconnected components ke liye har node ko separately DFS karna padta hai.
+
+
+///! =============================================================
+///! 11. TOPOLOGICAL SORT
+///! =============================================================
+
+Topological sort sirf Directed Acyclic Graph ke liye possible hai.
+Rule:
+U -> V ho to U hamesha V se pehle aana chahiye.
+
+Real-life uses:
+1. Course prerequisites.
+2. Task scheduling.
+3. Package/build dependency resolution.
+
+Multiple valid topological orders ho sakte hain.
+
+? DFS Based Approach:
+1. Har unvisited node par DFS call karo.
+2. Us node ke sab neighbors process hone ke baad current node ko result mein push karo.
+3. Final result reverse karo.
+
+Reason:
+DFS dependency ko neeche tak le jaata hai.
+Phir backtracking ke time dependent node ke baad parent ko store karte hain.
+
+? BFS/Kahn's Algorithm:
+1. Har node ka indegree calculate karo.
+2. In-degree 0 wale sab nodes queue mein daalo.
+3. Queue se node nikaalo aur result mein add karo.
+4. Uske neighbors ke indegree ko 1 se reduce karo.
+5. Indegree 0 par aate hi neighbor ko queue mein daalo.
+6. Result ki length n ke equal ho to valid topological sort mila.
+
+Cycle Detection using Kahn:
+Agar processed nodes ki count n ke equal nahi hoti,
+to graph mein cycle hai aur topological sort possible nahi hai.
+
+
+///! =============================================================
+///! 12. SHORTEST PATH ALGORITHMS - ALGORITHM SELECTION
+///! =============================================================
+
+? 1. Unweighted Graph:
+Algorithm: BFS
+Reason: Level order traversal hamesha minimum number of edges deta hai.
+
+? 2. Weighted Graph, all weights non-negative:
+Algorithm: Dijkstra
+Reason: Priority queue se minimum current distance wala node pehle milta hai.
+
+? 3. Weighted Graph, negative weights allowed:
+Algorithm: Bellman-Ford
+Reason: Har edge ko repeatedly relax karta hai.
+
+? 4. Every pair of nodes ke beech shortest path:
+Algorithm: Floyd-Warshall
+Reason: Har node ko intermediate node consider karta hai.
+
+? Interview reminder:
+Negative weight cycle Dijkstra ke saath allowed nahi hai.
+Dijkstra aur Bellman-Ford single source algorithms hain.
+Floyd-Warshall all-pairs algorithm hai.
+
+
+///! =============================================================
+///! 13. BFS SHORTEST DISTANCE - UNWEIGHTED
+///! =============================================================
+
+Minimum edges wale shortest path ke liye distance array banate hain.
+1. Source ki distance 0.
+2. Baki sabki distance Infinity.
+3. Queue mein source daalo.
+4. Neighbor first time milta hai to:
+   distance[neighbor] = distance[current] + 1
+   aur neighbor ko queue mein daalo.
+
+Shortest path distance mil jaati hai.
+Minimum number of edges ke liye yahi best approach hai.
+
+Agar shortest path ke actual nodes bhi chahiye:
+1. distance array bhi rakhna hota hai.
+2. parent array mein har neighbor ka parent current node store karna hota hai.
+3. Target milne ke baad target se parent follow karte hue source tak backtrack karo.
+4. Backtracked array ko reverse karo.
+
+
+///! =============================================================
+///! 14. DIJKSTRA'S ALGORITHM
+///! =============================================================
+
+Dijkstra weighted graph mein minimum cost nikalta hai,
+but sab weights non-negative hone chahiye.
+
+Inputs:
+1. Graph adjacency list of [neighbor, weight].
+2. Source node.
+3. Optional target node.
+
+Logic:
+1. Source ki distance 0 and baaki nodes ki Infinity.
+2. Min-heap/priority queue mein [source, 0] daalo.
+3. Minimum distance node ko root se nikalo.
+4. Purani stale entry ho to ignore karo.
+5. Har neighbor ke liye relaxation check karo:
+   candidate = currentDistance + edgeWeight
+   agar candidate < distance[neighbor], to distance update karo
+   aur neighbor ko queue mein updated distance ke saath daalo.
+6. Target milte hi result return kar sakte hain.
+
+Greedy reason:
+"Har step par abhi tak sabse kam distance wala unvisited node choose karte hain."
+
+Dijkstra with min-heap:
+Time: O((V + E) log V)
+Space: O(V)
+
+Negative edge aa jaaye to Dijkstra ka greedy assumption toot sakta hai,
+isliye Bellman-Ford use karo.
+
+Agar actual shortest path bhi chahiye to distance ke saath parent array maintain karo.
+
+
+///! =============================================================
+///! 15. BELLMAN-FORD ALGORITHM
+///! =============================================================
+
+Bellman-Ford negative weights ke saath single-source shortest path deta hai.
+Isme negative weight cycle allow nahi hota agar finite answer chahiye.
+
+Logic:
+1. Source ki distance 0.
+2. Baki sabki distance Infinity.
+3. n nodes ke liye maximum n-1 rounds edge relaxation karo.
+4. Har edge [from, to, weight] ke liye:
+   candidate = distance[from] + weight
+   agar candidate < distance[to], to distance[to] update karo.
+5. Agar poore round mein koi update nahi hua to early stop.
+
+Relaxation ka matlab:
+"Kya current edge ke through destination tak pahunchne ki distance aur chhoti mil gayi?"
+
+Negative Cycle Detection:
+Relaxation ke baad ek aur baar sab edges check karo.
+Agar ab bhi koi edge relax ho sakti hai,
+to graph mein negative weight cycle hai.
+
+Cycle detect ho:
+Target finite shortest path possible nahi hai; usually -Infinity ya null return hota hai.
+
+Bellman-Ford:
+Time: O(V * E)
+Space: O(V)
+
+
+///! =============================================================
+///! 16. FLOYD-WARSHALL ALGORITHM
+///! =============================================================
+
+Floyd-Warshall har source se har destination tak shortest distance nikalta hai.
+2D distance matrix use hoti hai.
+
+Initial Matrix:
+1. distance[i][i] = 0
+2. Direct edge ho to edge weight
+3. Edge na ho to Infinity
+
+Core formula:
+distance[i][j] = min(
+    distance[i][j],
+    distance[i][k] + distance[k][j]
+)
+
+K ko intermediate node maana jaata hai.
+I se J ka route direct ho ya I -> K -> J ke through,
+jo kam distance de usko store karo.
+
+Triple loop order:
+1. k = intermediate node
+2. i = source
+3. j = destination
+
+Negative weights allowed hain.
+Negative cycle check ke liye matrix diagonal check kar sakte hain:
+Agar distance[i][i] < 0 ho jaaye,
+to node i se related negative weight cycle exist karti hai.
+
+Floyd-Warshall:
+Time: O(V^3)
+Space: O(V^2)
+
+
+///! =============================================================
+///! 17. SHORTEST PATH ALGORITHMS COMPARISON
+///! =============================================================
+
+BFS:
+1. Unweighted graph.
+2. Minimum edges.
+3. O(V + E).
+
+Dijkstra:
+1. Weighted graph.
+2. Non-negative weights.
+3. Priority queue + greedy.
+4. O((V + E) log V).
+
+Bellman-Ford:
+1. Weighted graph.
+2. Negative edges allowed.
+3. Dynamic relaxation.
+4. Negative cycle detection.
+5. O(V * E).
+
+Floyd-Warshall:
+1. All-pairs shortest path.
+2. Negative edges allowed.
+3. 2D matrix.
+4. O(V^3).
+
+
+///! =============================================================
+///! 18. SPANNING TREE
+///! =============================================================
+
+Spanning tree connected undirected graph ka subgraph hai:
+1. Sare vertices included honge.
+2. Connected rahega.
+3. No cycle hoga.
+4. Exact N-1 edges hongi.
+
+Ek graph ke multiple spanning trees ho sakte hain.
+
+Minimum Spanning Tree (MST):
+Jis spanning tree ka total edge weight sabse minimum ho,
+woh MST hota hai.
+
+MST sirf connected undirected weighted graph ke liye meaningful hai.
+MST ke edges ki count N-1 hoti hai.
+
+MST ke uses:
+1. Minimum cost network.
+2. Road, cable, communication network design.
+3. Clustering aur optimization.
+
+
+///! =============================================================
+///! 19. PRIM'S ALGORITHM
+///! =============================================================
+
+Prim MST ko ek source node se start karke grow karta hai.
+Dijkstra jaisa lagta hai, but goal shortest distance se node reach karna nahi,
+MST ke minimum edge weight se tree expand karna hai.
+
+Required:
+1. Adjacency list.
+2. Priority queue/min-heap.
+3. Visited array.
+
+Logic:
+1. Koi start node choose karo.
+2. Us node ko visited mark karo.
+3. Uske sab edges ko min-heap mein daalo.
+4. Minimum weight edge nikalo.
+5. Edge ka destination already visited ho to ignore karo.
+6. Naya destination visited ho aur edge weight MST weight mein add karo.
+7. Us destination ke adjacent edges queue mein daalo.
+8. MST mein N-1 edges hone tak repeat karo.
+
+Prim starts with:
+"One node, then expand the tree."
+
+Dense graph ke liye useful, especially adjacency list available ho.
+
+Prim:
+Time: O(E log V)
+Space: O(V + E)
+
+
+///! =============================================================
+///! 20. DISJOINT SET / UNION-FIND
+///! =============================================================
+
+Disjoint Set Union kitni alag components/sets hain,
+woh efficiently track karta hai.
+
+Do operations:
+
+? Find:
+Kisi node ka root/parent find karta hai.
+Matalab node kis set/component mein belong karta hai.
+
+? Union:
+Do different sets ko merge karta hai.
+Agar dono ka root same ho, to woh already same set mein hain.
+
+Cycle Detection:
+Undirected graph mein edge (x, y) dekhkar:
+1. find(x) aur find(y) karo.
+2. Root same ho to edge cycle create karti hai.
+3. Root alag ho to union(x, y) karo.
+
+Initial state:
+Har node apna khud parent/root hota hai.
+
+Rank ya Size:
+Chhota rank/size wala set bade set ke root ke neeche attach hota hai.
+Isse tree shallow rehta hai.
+
+Path Compression:
+Find(x) ke time x se root tak ke nodes ko directly root se attach kar dete hain.
+Isse future find calls fast ho jaati hain.
+
+DSU ke baad time mostly near O(Alpha(N)),
+jise almost constant maana jaata hai.
+
+
+///! =============================================================
+///! 21. KRUSKAL'S ALGORITHM
+///! =============================================================
+
+Kruskal MST nikalne ke liye global sabse cheapest edge choose karta hai.
+DSU/Union-Find cycle detect karne ke liye use hota hai.
+
+Logic:
+1. Sare edges ko weight ke ascending order mein sort karo.
+2. Union-Find create karo; har node initially separate set.
+3. Sabse light edge se start karo.
+4. Edge ke two nodes ka find/root check karo.
+5. Root alag ho to union karo aur edge ko MST mein add karo.
+6. Root same ho to edge ignore karo, kyunki cycle banegi.
+7. MST mein N-1 edges milte hi stop karo.
+
+Kruskal starts with:
+"All edges sorted, then select cheapest non-cycle edges."
+
+Ye sparse graph ke liye acha hai,
+kyunki edge sorting aur DSU cycle detection efficient rehta hai.
+
+Kruskal:
+Time: O(E log E)
+Space: O(V + E)
+
+Given undirected weighted graph mein sorting + greedy selection
+MST ka minimum total weight guarantee karta hai.
+
+
+///! =============================================================
+///! 22. PRIM vs KRUSKAL
+///! =============================================================
+
+Prim:
+1. Start node se tree grow hota hai.
+2. Priority queue/min-heap use hoti hai.
+3. Visited nodes track hote hain.
+4. Dense graph ke liye suitable.
+5. Input adjacency list ho to convenient.
+6. Time O(E log V).
+
+Kruskal:
+1. Edges globally weight sort hote hain.
+2. Union-Find cycle detection use karta hai.
+3. Source node ki need nahi.
+4. Sparse graph ke liye suitable.
+5. Input edge list ho to convenient.
+6. Time O(E log E).
+
+Interviews mein:
+Prim ka answer Dijkstra jaisa structure ho sakta hai,
+but Prim MST cost aur visited nodes track karta hai.
+
+Kruskal ka answer Union-Find ke bina incomplete hai.
+
+
+///! =============================================================
+///! 23. MST FINAL EXAMPLE REVISION
+///! =============================================================
+
+Kruskal example ke sorted edges:
+0-3 weight 1
+0-1 weight 2
+1-3 weight 3 -> cycle, skip
+1-2 weight 3
+0-4 weight 4
+3-2 weight 5 -> cycle, skip
+1-5 weight 7
+
+N = 6 nodes hone par N-1 = 5 edges MST mein aati hain.
+
+Selected edges:
+(0,3), (0,1), (1,2), (0,4), (1,5)
+
+Total weight:
+1 + 2 + 3 + 4 + 7 = 17
+
+Code implementation mein MST edge output:
+1. Sorted edges.
+2. Union success edge selected.
+3. Union false edge skipped/cycle.
+4. Count N-1 milte hi stop.
+
+
+///! =============================================================
+///! 24. INTERVIEW MEMORY CHECKLIST
+///! =============================================================
+
+Graph question dekho to pehle identify karo:
+1. Directed ya undirected?
+2. Weighted ya unweighted?
+3. Cyclic ya acyclic?
+4. Connected/disconnected?
+5. Source fixed hai ya all-pairs?
+6. Negative weight hai?
+7. Need distance, path, all paths, cycle, ya MST?
+
+Unweighted + shortest:
+BFS.
+
+Weighted + non-negative:
+Dijkstra.
+
+Weighted + negative edges:
+Bellman-Ford, and negative-cycle check.
+
+All pairs:
+Floyd-Warshall.
+
+Dependencies:
+Topological sort.
+
+Cycle + undirected:
+DFS parent check ya DSU.
+
+MST:
+Prim with adjacency list/min-heap
+ya Kruskal with edge list/DSU.
+
+Final one-line revision:
+"Traversal ke liye BFS/DFS, shortest path ke liye BFS/Dijkstra/Bellman-Ford,
+all-pairs ke liye Floyd-Warshall, dependencies ke liye topological sort,
+cycle ke liye visited/DSU, aur MST ke liye Prim/Kruskal."
+*/

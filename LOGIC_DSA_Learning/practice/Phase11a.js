@@ -2211,6 +2211,7 @@ function kruskalMST(edges, numberOfNodes) {
       break;
     }
   }
+  return { mstEdges, mstWeightCount };
 }
 kruskalMST(edges, 6);
 

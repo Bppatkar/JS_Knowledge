@@ -73,7 +73,108 @@ Edges (node-node: weight):
 now we can calculate the total weight of MST, which is 1 + 2 + 3 + 4 + 7 = 17
 */
 
-//? There is one more example in theory with actual unionFind array and rank array, with sorting in ascending order and how we are adding edges in MST and how we are ignoring edges in MST, you can check that example in this image - Folder is in practice folder, and then go to public folder and then folder called "phase11bkrushkalExample" there is image ok
+//? There is one more example in theory with actual unionFind array and rank array, with sorting in ascending order and how we are adding edges in MST and how we are ignoring edges in MST, you can check that example in this image - Folder is in practice folder, and then go to public folder and then folder called "phase11bkrushkalExample" there is image ok = "LOGIC_DSA_Learning/practice/public/phase11bkrushkalExample/Sshot12-16 26.jpg"
 
 
 //! Now we will implement Kruskal's Algorithm in code
+// firstly we create unionFind class, which will have methods for union and find, and then we will implement Kruskal's Algorithm using this unionFind class.
+// Like we create classes in heap, priority queue, and other data structures, we will create a class for unionFind as well, and then we will use this class in our Kruskal's Algorithm implementation.
+
+class UnionFind {
+  constructor(numberOfNodes) {
+    this.parentRootArray = new Array(numberOfNodes).fill(0).map((_, idx) => idx); // initially each node is its own parent/root, so we fill the array with index values
+
+    this.rankArray = new Array(numberOfNodes).fill(0); // initially each node has rank 0, so we fill the array with 0s , we can start with rank 1 as well
+
+  }
+
+  // Find Method
+  find(x) {
+    if (this.parentRootArray[x] !== x) {
+      this.parentRootArray[x] = this.find(this.parentRootArray[x]); // agar given node ka parent/root khud nahi hai, to ye function recursively call hoga, aur parent/root ko find karega, and then we will do path compression, so that next time we can find the parent/root in O(1) time. 
+    }
+    return this.parentRootArray[x];
+  }
+
+  // Union Method
+  union(x, y) {
+    // firstly we have to find the parent/root of both nodes x and y, if both nodes have same parent/root, then they are in same set, and we cannot add this edge in MST, because it will create a cycle, so we return false. otherwise we will union them and return true.
+
+    let parentOfX = this.find(x);
+    let parentOfY = this.find(y);
+
+    if (parentOfX === parentOfY) return false; // cycle detected, so we cannot add this edge in MS
+
+    // we came here , means parent not equal, we need to union them using thier rank
+
+    if (this.rankArray[parentOfX] < this.rankArray[parentOfY]) {
+      this.parentRootArray[parentOfX] = parentOfY; // smaller rank attached to grater one
+    }
+    else if (this.rankArray[parentOfX] > this.rankArray[parentOfY]) {
+      this.parentRootArray[parentOfY] = parentOfX; // smaller rank attached to grater one
+    }
+    else {
+      // if both have same rank, then we can make any one as parent/root, and increase its rank by 1
+      this.parentRootArray[parentOfY] = parentOfX; // we made X as parent of Y 
+      this.rankArray[parentOfX] += 1; // so we increase the rank of X by 1
+    }
+    return true; // union done successfully, so we return true
+  }
+}
+
+//! Now we will implement Kruskal's Algorithm using this UnionFind class
+const edges = [
+  // [node1, node2, weight]
+  [0, 1, 4], [0, 2, 4], [1, 2, 2],
+  [2, 3, 3], [2, 5, 2], [2, 4, 4],
+  [3, 4, 3], [5, 4, 3]
+]
+
+function kruskalMST(edges, numberOfNodes) {
+  // firstly we sort the edges in ascending order of their weights
+  edges.sort((a, b) => a[2] - b[2]); // a[2] is weight of edge a, b[2] is weight of edge b
+
+  // now we create unionFind for all n nodes
+  const unionFind = new UnionFind(numberOfNodes);
+
+  // now we will iterate through the sorted edges and add them to MST if they do not create a cycle
+  const mstEdges = [];
+  let mstWeightCount = 0;
+
+  for (let i = 0; i < edges.length; i++) {
+    const [node1, node2, weight] = edges[i];
+
+    if (unionFind.union(node1, node2)) {
+      // if union is successful, means no cycle created, so we add this edge to MST
+      mstEdges.push([node1, node2, weight]);
+      mstWeightCount += weight;
+    }
+    // if we have already added (n-1) edges to MST, we can stop here
+    if (mstEdges.length === numberOfNodes - 1) {
+      console.log("MST Edges:", mstEdges);
+      console.log("MST Weight:", mstWeightCount);
+      break;
+    }
+  }
+}
+kruskalMST(edges, 6);
+
+/* Output:
+MST Edges: [ [ 1, 2, 2 ], [ 2, 5, 2 ], [ 2, 3, 3 ], [ 3, 4, 3 ], [ 0, 1, 4 ] ]
+MST Weight: 14
+*/
+//===========================================================
+
+//! ⭐ If you target a big FAANG , MNC company, then you "SHOULD" know both Prim's and Kruskal's Algorithm, because in interviews they can ask you to implement either of them, and they can also ask you to find MST using both algorithms, so you should know both algorithms.
+
+//===========================================================
+
+//! Prim's vs Kruskal's Algorithm [Comparison]
+
+/*
+  ! Prim's Algorithm:
+? 1.
+
+  ! Kruskal's Algorithm:
+  ? 1.
+*/

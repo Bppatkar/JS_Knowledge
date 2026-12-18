@@ -1,180 +1,179 @@
-//! Krushkal's Algorithm (Minimum Spanning Tree)
-//* this algorithm is used to find MST in "Connected Undirected Weighted Graph" and it is a "Greedy Algorithm" same as Prim's Algorithm, but here we use Disjoint Set Union (DSU) or Union-Find data structure to detect cycle in graph.
+//! Leetcodde 1319. Number of Operations to Make Network Connected
+var makeConnected = function (n, connections) {
+  // we need "At-Least" n-1 cables to connect n computers, because each cable connects 2 computers, so if we have less than n-1 cables, we can't connect all computers.
 
-/*
-Undirected weighted graph:
+  //! Question is simple that- how many minimum no. of cable we need to connect all computers.
 
-                    (3) -----5----- (2) -----8----- (5)
-                   /  | \             \             /
-                9 /  1|  \3          3 \         7 /
-                 /    |    \             \       /
-               (4)---4---(0) -----2----- (1)
+  // logic is that - we need to "At-Least" n-1 cables to connect n computers, 
+  // and we need to count components in graph, because we need to connect all components with cables, so we need (components - 1) cables to connect all components.
+  // simply means - in first example there is image in lc question is that - all connected onces is one component and rest one is other component, so we need 1 cable to connect both components, so answer is 1. means [2 components - 1] = 1 cable needed to connect both components.
 
-Edges (node-node: weight):
-  (4)-(3): 9     (4)-(0): 4     (3)-(0): 1
-  (3)-(2): 5     (3)-(1): 3     (0)-(1): 2
-  (2)-(1): 3     (2)-(5): 8     (1)-(5): 7
+  // second example image - all connected onces is one component and rest 2 are other components, so we need 2 cables to connect both components, so answer is 2. means [3 components - 1] = 2 cable needed to connect both components.
 
-*/
+  if (connections.length < n - 1) return -1; //! if we have less than n-1 cables, we can't connect all computers.
 
-//! Question - we need to find MST of this given graph
-
-/*
-  ? Answer:
-
-  hamne MST ke liye phle ek method dekhi hai, jo hai Prim's Algorithm jisme ham , min-heap/priority queue ka use krke, har node ke liye minimum edge find krte hain, sbse minimum weight wala edge ko select krte hain, aur uske adjacent nodes ke liye minimum edge find krte hain, and ye process tab tak repeat hota hai jab tak sare nodes visit na ho jayein. and sabhi ko visit karne ke baad, hamare paas minimum spanning tree aa jata hai.
-
-  now we find MST using Kruskal's Algorithm,  (here we use concept of Disjoint Set Union (DSU) or Union-Find data structure, which is used to detect cycle in graph)
-  * There are some steps
-
-  1. Sort all Edges [Ascedending Order] (Whatever egdes are given in the graph, we sort them in increasing order of their weights, because we need to find minimum spanning tree, so we need to select minimum weight edges first, this is the greedy approach)
-
-  2. now after sorting, take one edge at a time [explore one by one each edge] and create Union-Find for all n-nodes,
-  if no-cycle , add in unionFind Array
-  if cycle, then ignore [skip] that edge and move to next edge
-
-  3. Stop when MST has (n-1) edges, where n is number of nodes in the graph. qki ham phle bhi padh chuke hain ki tree mein total nodes = n, and total edges = n-1, agar ham n edges hi le lenge to wo firse ghoom fir k wahi pahuchega and cycle bn jayegi and we dont want cycle in MST, so we need to take only (n-1) edges in MST.
-  --------------------------------------
-
-  now start solving [sorting edges in ascending order of their weights]
-
-  /// [node1, node2, weight]
-  0 -> 3 , weight = 1
-  0 -> 1 , weight = 2
-  1 -> 3 , weight = 3
-  1 -> 2 , weight = 3
-  0 -> 4 , weight = 4
-  3 -> 2 , weight = 5
-  1 -> 5 , weight = 7
-  2 -> 5 , weight = 8
-  4 -> 3 , weight = 9
-
-  now we go to step 2, we go to each edge one by one and use Union-Find
-
-  how many nodes we have in the graph? 6 nodes (0,1,2,3,4,5), so we need to take only (n-1) = 5 edges in MST.
-
-  to ab sorting wale edges ko ek ek karke explore karte hain aur Union-Find ka use karte hain, agar cycle nahi banta hai to us edge ko MST mein add karte hain, agar cycle banta hai to us edge ko ignore karte hain. [graph mein dekhte jana and visualise krna ok]
-
-  lets take edge [FIRST] (0,3) to abhi tak koi edge nahi liya hai, so no cycle banta hai, so we add this edge in MST.
-
-  then we take next [SECOND] edge (0,1), abhi tak koi cycle nahi banta hai, so we add this edge in MST.
-
-  then we take next edge (1,3), to yes graph mein dekhne par pta chal rha hai ki "There is a cycle" , so we ignore this edge and move to next edge (1,2)
-
-  edge [THIRD] (1,2) ko lete hain, abhi tak koi cycle nahi banta hai, so we add this edge in MST.
-  now , edge [FOURTH] (0,4) ko lete hain, abhi tak koi cycle nahi banta hai, so we add this edge in MST.
-
-  now , edge (3,2) ko lete hain, to graph mein dekhne par pta chal rha hai ki "There is a cycle" , so we ignore this edge and move to next edge (1,5)
-
-  edge [FIFTH] (1,5) ko lete hain, abhi tak koi cycle nahi banta hai, so we add this edge in MST.
-
-  hame n-1 = 5 edges mil gaye hain, so we stop here and hamara MST is ready, and the edges in MST are:
-  (0,3), (0,1), (1,2), (0,4), (1,5)
-now we can calculate the total weight of MST, which is 1 + 2 + 3 + 4 + 7 = 17
-*/
-
-//? There is one more example in theory with actual unionFind array and rank array, with sorting in ascending order and how we are adding edges in MST and how we are ignoring edges in MST, you can check that example in this image - Folder is in practice folder, and then go to public folder and then folder called "phase11bkrushkalExample" there is image ok = "LOGIC_DSA_Learning/practice/public/phase11bkrushkalExample/Sshot12-16 26.jpg"
+  // we need to count components in graph, because we need to connect all components with cables, so we need (components - 1) cables to connect all components. 
+  // we can use any graph traversal algorithm like DFS or BFS ,or union find to count components in graph.
+  // we are using BFS here to count components in graph.
 
 
-//! Now we will implement Kruskal's Algorithm in code
-// firstly we create unionFind class, which will have methods for union and find, and then we will implement Kruskal's Algorithm using this unionFind class.
-// Like we create classes in heap, priority queue, and other data structures, we will create a class for unionFind as well, and then we will use this class in our Kruskal's Algorithm implementation.
+  // we just start BFS from each node and mark all connected nodes as visited, and count how many times we start BFS, that will be the number of components in graph.
 
-class UnionFind {
-  constructor(numberOfNodes) {
-    this.parentRootArray = new Array(numberOfNodes).fill(0).map((_, idx) => idx); // initially each node is its own parent/root, so we fill the array with index values
+  let graph = Array.from({ length: n }, () => []); // create graph as adjacency list {it should be array of arrays, because we need to store connected nodes for each node, so we can use array of arrays to store connected nodes for each node.}
 
-    this.rankArray = new Array(numberOfNodes).fill(0); // initially each node has rank 0, so we fill the array with 0s , we can start with rank 1 as well
+  // we need to create graph as adjacency list, because we need to traverse graph using BFS, so we need to know which nodes are connected to which nodes, we have connections array which tells us which nodes are connected to which nodes, so we can create graph as adjacency list.
 
+  for (let [from, to] of connections) {
+    graph[from].push(to);
+    graph[to].push(from);
+  }
+  // we convert connections array to graph as adjacency list, this is how it looks like
+  /* 
+   graph = [
+    [1, 2], // 0 is connected to 1 and 2
+    [0, 2], // 1 is connected to 0 and 2
+    [0, 1], // 2 is connected to 0 and 1
+    [],     // 3 is not connected to any node
+    [],     // 4 is not connected to any node
+    []      // 5 is not connected to any node
+   ]
+  */
+
+  // now we can use BFS to count components in graph, we will use a visited array to mark visited nodes, and a queue to traverse graph using BFS.
+
+  let visitedArr = new Array(n).fill(false); // create visited array to mark visited nodes, initially all nodes are unvisited.
+
+  let componentsCounts = 0; // create a variable to count components in graph, initially 0.
+
+  for (let i = 0; i < n; i++) {
+    if (!visitedArr[i]) {
+      componentsCounts++; // if node is unvisited, we increment components count, because we found a new component.
+
+      bfs(i, visitedArr, graph); // if node is unvisited, we start BFS , we also pass visited array and graph which has adjancy list to BFS function, so we can mark visited nodes and traverse graph using BFS.
+    }
+  }
+  return componentsCounts - 1; // we need (components - 1) cables to connect all components, so we return (componentsCounts - 1).
+};
+
+function bfs(node, visitedArr, graph) {
+  // in bfs we use queue
+
+  let queue = [node];
+
+  while (queue.length > 0) {
+    let currNode = queue.shift();
+
+    // exploring neighbors of current node
+    for (let neighbor of graph[currNode]) {
+      if (!visitedArr[neighbor]) {
+        visitedArr[neighbor] = true;
+        queue.push(neighbor);
+      }
+    }
   }
 
-  // Find Method
-  find(x) {
-    if (this.parentRootArray[x] !== x) {
-      this.parentRootArray[x] = this.find(this.parentRootArray[x]); // agar given node ka parent/root khud nahi hai, to ye function recursively call hoga, aur parent/root ko find karega, and then we will do path compression, so that next time we can find the parent/root in O(1) time. 
-    }
-    return this.parentRootArray[x];
+}
+
+// let n = 4, connections = [[0, 1], [0, 2], [1, 2]]; // Output: 1
+// let n1 = 6, connections1 = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3]]; // Output: 2
+// let n2 = 6, connections2 = [[0, 1], [0, 2], [0, 3], [1, 2]]; // Output: -1
+
+//! Same code without Comments
+var makeConnected1 = function (n, connections) {
+  if (connections.length < n - 1) return - 1;
+
+  let graph = Array.from({ length: n }, () => []);
+
+  let visitedArr = Array.from({ length: n }).fill(false);
+  let noOfComponents = 0;
+
+  for (let [from, to] of connections) {
+    graph[from].push(to);
+    graph[to].push(from);
   }
 
-  // Union Method
-  union(x, y) {
-    // firstly we have to find the parent/root of both nodes x and y, if both nodes have same parent/root, then they are in same set, and we cannot add this edge in MST, because it will create a cycle, so we return false. otherwise we will union them and return true.
-
-    let parentOfX = this.find(x);
-    let parentOfY = this.find(y);
-
-    if (parentOfX === parentOfY) return false; // cycle detected, so we cannot add this edge in MS
-
-    // we came here , means parent not equal, we need to union them using thier rank
-
-    if (this.rankArray[parentOfX] < this.rankArray[parentOfY]) {
-      this.parentRootArray[parentOfX] = parentOfY; // smaller rank attached to grater one
+  for (let i = 0; i < n; i++) {
+    if (!visitedArr[i]) {
+      noOfComponents++;
+      bfs(i, visitedArr, graph);
     }
-    else if (this.rankArray[parentOfX] > this.rankArray[parentOfY]) {
-      this.parentRootArray[parentOfY] = parentOfX; // smaller rank attached to grater one
+  }
+
+  return noOfComponents - 1;
+};
+
+function bfs1(node, visitedArr, graph) {
+  let queue = [node];
+
+  while (queue.length > 0) {
+    let currNode = queue.shift();
+
+    for (let neighbor of graph[currNode]) {
+      if (!visitedArr[neighbor]) {
+        visitedArr[neighbor] = true;
+        queue.push(neighbor);
+      }
     }
-    else {
-      // if both have same rank, then we can make any one as parent/root, and increase its rank by 1
-      this.parentRootArray[parentOfY] = parentOfX; // we made X as parent of Y 
-      this.rankArray[parentOfX] += 1; // so we increase the rank of X by 1
-    }
-    return true; // union done successfully, so we return true
   }
 }
 
-//! Now we will implement Kruskal's Algorithm using this UnionFind class
-const edges = [
-  // [node1, node2, weight]
-  [0, 1, 4], [0, 2, 4], [1, 2, 2],
-  [2, 3, 3], [2, 5, 2], [2, 4, 4],
-  [3, 4, 3], [5, 4, 3]
-]
+//========================================================
 
-function kruskalMST(edges, numberOfNodes) {
-  // firstly we sort the edges in ascending order of their weights
-  edges.sort((a, b) => a[2] - b[2]); // a[2] is weight of edge a, b[2] is weight of edge b
-
-  // now we create unionFind for all n nodes
-  const unionFind = new UnionFind(numberOfNodes);
-
-  // now we will iterate through the sorted edges and add them to MST if they do not create a cycle
-  const mstEdges = [];
-  let mstWeightCount = 0;
-
-  for (let i = 0; i < edges.length; i++) {
-    const [node1, node2, weight] = edges[i];
-
-    if (unionFind.union(node1, node2)) {
-      // if union is successful, means no cycle created, so we add this edge to MST
-      mstEdges.push([node1, node2, weight]);
-      mstWeightCount += weight;
-    }
-    // if we have already added (n-1) edges to MST, we can stop here
-    if (mstEdges.length === numberOfNodes - 1) {
-      console.log("MST Edges:", mstEdges);
-      console.log("MST Weight:", mstWeightCount);
-      break;
-    }
-  }
-}
-kruskalMST(edges, 6);
-
-/* Output:
-MST Edges: [ [ 1, 2, 2 ], [ 2, 5, 2 ], [ 2, 3, 3 ], [ 3, 4, 3 ], [ 0, 1, 4 ] ]
-MST Weight: 14
-*/
-//===========================================================
-
-//! ⭐ If you target a big FAANG , MNC company, then you "SHOULD" know both Prim's and Kruskal's Algorithm, because in interviews they can ask you to implement either of them, and they can also ask you to find MST using both algorithms, so you should know both algorithms.
-
-//===========================================================
-
-//! Prim's vs Kruskal's Algorithm [Comparison]
+//! Leetcode 787. Cheapest Flights Within K Stops
 
 /*
-  ! Prim's Algorithm:
-? 1.
+K Stops ka matlab:
+- source se dst tak chalate waqt maximum K intermediate (beech ke) cities allowed hain.
+- Isliye maximum K + 1 flights/edges allowed hain.
 
-  ! Kruskal's Algorithm:
-  ? 1.
+Example: src = 0, dst = 2, k = 1
+- 0 -> 1 -> 2 valid hai, kyunki beech mein sirf 1 city 1 hai.
+- 0 -> 1 -> 3 -> 2 bhi valid hai ya phir isme 2 intermediate cities 1 aur 3 hain,
+  isliye yeh 1 stop ki limit cross karta hai.
+
+we can use BFS but BFS is used in Unweighted Graph, so we use BFS with some tweaks
+
+logic is - we start from the src node and we just check the adjacent node , and we keep on counting the stops
+as soon as the stops counting goes beyond K , we just keep on ignoring them, we also maintain the minimum distance for stops
+-------------------------------------------
+* Hum given graph ko adjacency list me convert q krte hain?
+- Kyunki hume graph ke nodes ke beech ke connections ko efficiently traverse karna hai.
+- Adjacency list me store karna easy hota hai.
+? qki graph me hume ye pata hona chahiye ki kaunse nodes connected hain, aur adjacency list me hume ye easily pata chal jata hai ki kaunse nodes connected hain, aur hum easily traverse kar sakte hain graph ko BFS ya DFS ke through.
 */
+
+var findCheapestPrice = function (n, flights, src, dst, k) {
+  let graph = Array.from({ length: n }, () => []);
+
+  // convert flights array to graph as adjacency list
+  for (let [from, to, price] of flights) {
+    graph[from].push([to, price]);
+    // we dont need to add reverse edge because it is directed graph, so we just add edge from from to to with price.
+  }
+
+  // create minPrice array
+  let minPrice = Array(n).fill(Infinity);
+  minPrice[src] = 0; // min price to reach src is 0
+
+  // now we use BFS with some tweaks and for BFS we use queue, and we also maintain the stops count and current price to reach that node.
+
+  let queue = [[src, 0, 0]]; // queue will store [node, price, stops]
+
+  while (queue.length) {
+    let [currNode, currPrice, stops] = queue.shift();
+    if (stops > k) continue; // agar stops ki count k se badi ho jaye to us neighbor ko explore nahi krege hm
+
+    // exploring neighbors in graph,, see above what we push in graph [to, price]
+    for (let [neighbor, neighborPrice] of graph[currNode]) {
+      let newPrice = currPrice + neighborPrice;
+
+      if (newPrice < minPrice[neighbor]) {
+        minPrice[neighbor] = newPrice;
+        queue.push([neighbor, newPrice, stops + 1]); // hame bs stop+1 push krna hai jisse ham stops count kr ske
+      }
+    }
+  }
+  return minPrice[dst] === Infinity ? -1 : minPrice[dst]; // agar dst tak pahuchne ka price infinity hai to iska matlab dst tak pahuchna possible nahi hai, to return -1 otherwise return minPrice[dst]
+};
+
+//========================================================

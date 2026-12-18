@@ -2635,7 +2635,7 @@ Agar shortest path ke actual nodes bhi chahiye:
 ///! =============================================================
 
 Dijkstra weighted graph mein minimum cost nikalta hai,
-but sab weights non-negative hone chahiye.
+but sab weights non-negative means positive hona chahiye.
 
 Inputs:
 1. Graph adjacency list of [neighbor, weight].

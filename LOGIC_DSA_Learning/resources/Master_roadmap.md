@@ -3122,30 +3122,16 @@ For non-negative weighted shortest paths.
 - **LC 1971 — Find if Path Exists in Graph** ✅
 - **LC 797 - All Paths from Source to Target** ✅
 - **LC 332 — Reconstruct Itinerary** ✅
-- **Detect Cycle in an Undirected Connected Graph (DFS)** ✅ -**Topological Sort (DFS)** ✅ -**Topological Sort (BFS) [Kahn's Algorithm]** ✅
-- **LC 200 — Number of Islands**
-- **LC 733 — Flood Fill**
-- **LC 994 — Rotting Oranges**
-- **LC 207 — Course Schedule**
-- **LC 210 — Course Schedule II**
-- **LC 417 — Pacific Atlantic Water Flow**
-- **LC 127 — Word Ladder**
-- **LC 684 — Redundant Connection**
-- **LC 547 — Number of Provinces**
-- **LC 743 — Network Delay Time**
-- **LC 787 — Cheapest Flights Within K Stops**
-- **LC 1584 — Min Cost to Connect All Points**
-- **LC 721 — Accounts Merge**
-
-Additional multi-source BFS variations (beyond LC 994) may be selected as needed.
-
-## Problem Ladder
-
-```text
-Minimum: 5
-Target: 20–25
-Maximum: 25
-```
+- **Detect Cycle in an Undirected Connected Graph (DFS)** ✅
+- **Topological Sort (DFS)** ✅
+- **Topological Sort (BFS) [Kahn's Algorithm]** ✅
+- **Shortest Path Algorithms in Graphs [can be asked directly in interview or some modified version or modified question] ⭐** ✅
+- **BFS (unweighted Graph)** ✅
+- **Dijkstra (weighted Graph)** ✅
+- **LC 1319 — Number of Operations to Make Network Connected** ✅
+- **LC 787 — Cheapest Flights Within K Stops** ✅
+- **LC 1976 — Number of Ways to Arrive at Destination** ✅
+- **LC 1584 — Min Cost to Connect All Points** ✅
 
 Graphs require broad algorithm coverage, so deeper ladder coverage is expected.
 
@@ -3610,13 +3596,11 @@ Phase 12 — Advanced Data Structures [Trie]
 
 ## Phase 11 - Graphs
 
-- 14/14 representative problems ⏳ RUNNING
+- 8/8 representative problems ⏳ RUNNING
 
 ## Next
 
 ```text
-Phase 11 — Graphs
-↓
 Phase 12 — Advanced Data Structures
 ```
 
@@ -3653,12 +3637,14 @@ COMPLETED / LOCKED:
 - Phase 8  — Heap (12 problems)
 - Phase 9  — Greedy (15 problems)
 - Phase 10 — Dynamic Programming (17 problems)
+- Phase 11 — Graphs (8 problems)
 
 CURRENT ACTIVE PHASE:
-- Phase 11 — Graphs (14 problems)
+- Phase 12 — Advanced Data Structures {Trie} (11 problems)
 
 NEXT AFTER CURRENT:
-- Phase 12 — Advanced Data Structures (11 problems)
+- Dynamic Programming and Array (Advanced)
+- String (Advanced)
 
 IMPORTANT ORDERING NOTE:
 Recursion & Backtracking is Phase 6 because Trees, Heap, Greedy,
@@ -3775,8 +3761,8 @@ PHASE 7  — Trees (21 problems) ✅
 PHASE 8  — Heap/Priority Queue ✅
 PHASE 9  — Greedy  (15 problems) ✅
 PHASE 10 — Dynamic Programming (17 problems) ✅
-PHASE 11 — Graphs ⏳ (14 problems)  ⏳ ← Current
-PHASE 12 — Advanced Data Structures - Trie, DP & Array, String ⏳ ← NEXT
+PHASE 11 — Graphs  (8 problems) ✅
+PHASE 12 — Advanced Data Structures - Trie, DP & Array (advanced), String (advanced) ⏳ ← Current
 ```
 
 **Ordering principle now enforced:**

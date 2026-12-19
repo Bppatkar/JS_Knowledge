@@ -3024,7 +3024,7 @@ DP naturally needs deeper coverage.
 
 ## Status
 
-⏳ RUNNING — current phase
+✅ COMPLETED / LOCKED
 
 ## Goal
 
@@ -3145,7 +3145,7 @@ Graphs require broad algorithm coverage, so deeper ladder coverage is expected.
 
 ## Status
 
-⏳ Next Phase
+✅ COMPLETED / LOCKED
 
 ### Core
 
@@ -3167,9 +3167,9 @@ Follow path
 
 ### Representative LeetCode
 
-- **LC 208 — Implement Trie**
-- **LC 211 — Design Add and Search Words**
-- **LC 212 — Word Search II**
+- **LC 208 — Implement Trie** ✅
+- **LC 211 — Add and Search Word** ✅
+- **LC 212 — Word Search II** ✅
 
 [⬆️ Back to Index](#top)
 
@@ -3596,12 +3596,17 @@ Phase 12 — Advanced Data Structures [Trie]
 
 ## Phase 11 - Graphs
 
-- 8/8 representative problems ⏳ RUNNING
+- 8/8 representative problems ✅
+
+## Phase 12 — Advanced Data Structures (Trie)
+
+- 3/3 representative problems ✅
 
 ## Next
 
 ```text
-Phase 12 — Advanced Data Structures
+Phase 13 - Advanced Array [DP] ⏳ RUNNING
+Phase 14 - Advanced String ⏳ RUNNING
 ```
 
 [⬆️ Back to Index](#top)
@@ -3638,12 +3643,12 @@ COMPLETED / LOCKED:
 - Phase 9  — Greedy (15 problems)
 - Phase 10 — Dynamic Programming (17 problems)
 - Phase 11 — Graphs (8 problems)
+- Phase 12 — Advanced Data Structures {Trie} (3 problems)
 
 CURRENT ACTIVE PHASE:
-- Phase 12 — Advanced Data Structures {Trie} (11 problems)
+- Dynamic Programming and Array (Advanced)
 
 NEXT AFTER CURRENT:
-- Dynamic Programming and Array (Advanced)
 - String (Advanced)
 
 IMPORTANT ORDERING NOTE:
@@ -3762,7 +3767,9 @@ PHASE 8  — Heap/Priority Queue ✅
 PHASE 9  — Greedy  (15 problems) ✅
 PHASE 10 — Dynamic Programming (17 problems) ✅
 PHASE 11 — Graphs  (8 problems) ✅
-PHASE 12 — Advanced Data Structures - Trie, DP & Array (advanced), String (advanced) ⏳ ← Current
+PHASE 12 — Advanced Data Structures - Trie ✅
+PHASE 13 - DP & Array (advanced) - ⏳ ← Current
+PHASE 14 - String (advanced) - Next
 ```
 
 **Ordering principle now enforced:**

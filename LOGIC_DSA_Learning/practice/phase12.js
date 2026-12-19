@@ -264,4 +264,107 @@ Trie.prototype.startsWith = function (prefix) {
 
 //! Leetcode 211. Design Add and Search Words Data Structure [Medium]
 
+var WordDictionary = function () {
+  this.root = {
+    children: {},
+    isEndofWord: false
+  };
+};
+
+
+WordDictionary.prototype.addWord = function (word) {
+  let curr = this.root;
+
+  for (let char of word) {
+    if (!curr.children[char]) {
+      curr.children[char] = {
+        children: {},
+        isEndofWord: false
+      };
+    }
+    curr = curr.children[char];
+  }
+
+  curr.isEndofWord = true;
+};
+
+
+WordDictionary.prototype.search = function (word) {
+  function dfs(node, index) {
+    if (index === word.length) return node.isEndofWord;
+
+    let char = word[index];
+    if (char === '.') {
+      for (let child in node.children) {
+        if (dfs(node.children[child], index + 1)) return true;
+      }
+      return false;
+    }
+
+    if (!node.children[char]) return false;
+    return dfs(node.children[char], index + 1);
+  }
+
+  return dfs(this.root, 0);
+};
+
 //! Leetcode 212. Word Search II [Hard]
+function findWords(board, words) {
+  // creating trie
+
+  let root = {
+    children: {},
+    isEndofWord: false
+  };
+
+  for (let word of words) {
+    let curr = root;
+    for (let char of word) {
+      if (!curr.children[char]) {
+        curr.children[char] = {
+          children: {},
+          isEndofWord: false
+        };
+      }
+      curr = curr.children[char];
+    }
+    curr.isEndofWord = true;
+  }
+
+  if (board.length === 0 || board[0].length === 0) return [];
+
+  let rows = board.length;
+  let cols = board[0].length;
+  let result = [];
+
+  let dirs = [[0, 1], [1, 0], [-1, 0], [0, -1]];
+
+  function dfs(r, c, node, prefix) {
+    if (r < 0 || r >= rows || c < 0 || c >= cols) return;
+
+    let char = board[r][c];
+    if (char === '#' || !node.children[char]) return;
+
+    let nextNode = node.children[char];
+    let currentWord = prefix + char;
+
+    if (nextNode.isEndofWord) {
+      result.push(currentWord);
+      nextNode.isEndofWord = false; // to avoid duplicates
+    }
+
+    board[r][c] = '#'; // mark as visited
+
+    for (let [dr, dc] of dirs) {
+      dfs(r + dr, c + dc, nextNode, currentWord);
+    }
+    board[r][c] = char; // backtrack
+  }
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      dfs(r, c, root, "");
+    }
+  }
+  return result;
+}

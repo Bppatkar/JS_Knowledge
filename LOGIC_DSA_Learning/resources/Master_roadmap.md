@@ -3170,6 +3170,10 @@ Follow path
 - **LC 208 — Implement Trie** ✅
 - **LC 211 — Add and Search Word** ✅
 - **LC 212 — Word Search II** ✅
+- **LC 55 - Jump Game** ✅
+- **LC 45 - Jump Game II** ✅
+- **LC 1547 - Minimum Cost to Cut a Stick** ✅
+- **LC 887 - Super Egg Drop** ✅
 
 [⬆️ Back to Index](#top)
 

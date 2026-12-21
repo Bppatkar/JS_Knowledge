@@ -133,3 +133,34 @@ var reverseWords5 = function (s) {
   }
   return wordArr.join(' ');
 }
+
+//! Leetcode 1781. Sum of Beauty of All Substrings
+// we have to generate all the substring so it is a O(n^2) solution and then we have to find the beauty of each substring which is O(n) so the overall time complexity is O(n^3)
+
+// we play the smart move, we generate substring with O(n^2) and then we find the beauty of each substring with O(1) using a frequency array of size 26 to keep track of the frequency of each character in the substring and then we find the max and min frequency in the frequency array and then we return the difference between max and min frequency as the beauty of the substring
+var beautySum = function (s) {
+  let breautySum = 0;
+  // generating all the substring
+  for (let i = 0; i < s.length; i++) {
+    let freqArr = new Array(26).fill(0);
+    for (let j = i; j < s.length; j++) {
+      // we keep increasing the frequency of char in the frequency array
+      let idx = s.charCodeAt(j) - 97;
+      freqArr[idx]++;
+
+      // now go to freqArr and find the max and min frequency of the substring
+      let maxFreq = 0, minFreq = Infinity;
+
+      // now we find beauty as per question, diff btw max and min
+      for (let k = 0; k < 26; k++) {
+        if (freqArr[k] > 0) {
+          maxFreq = Math.max(maxFreq, freqArr[k]);
+          minFreq = Math.min(minFreq, freqArr[k]);
+        }
+      }
+
+      breautySum += maxFreq - minFreq;
+    }
+  }
+  return breautySum;
+}

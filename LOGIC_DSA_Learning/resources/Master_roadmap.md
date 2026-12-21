@@ -3174,6 +3174,9 @@ Follow path
 - **LC 45 - Jump Game II** ✅
 - **LC 1547 - Minimum Cost to Cut a Stick** ✅
 - **LC 887 - Super Egg Drop** ✅
+- **LC 921 - Minimum Add to Make Parentheses Valid** ✅
+- **LC 151 - Reverse Words in a String** ✅
+- ** LC 1781 - Sum of Beauty of All Substrings** ✅
 
 [⬆️ Back to Index](#top)
 

@@ -40,6 +40,96 @@ var reverseWords = function (s) {
   return words.join(' ');
 }
 
+// without any built-in functions
+var reverseWords1 = function (s) {
+  let result = "";
+  let i = s.length - 1;
+
+  // Scan from right to left, skipping spaces and copying each word.
+  while (i >= 0) {
+    while (i >= 0 && s[i] === " ") {
+      i--;
+    }
+
+    if (i < 0) {
+      break;
+    }
+
+    let end = i;
+    while (i >= 0 && s[i] !== " ") {
+      i--;
+    }
+
+    if (result !== "") {
+      result += " ";
+    }
+
+    let start = i + 1;
+    while (start <= end) {
+      result += s[start];
+      start++;
+    }
+  }
+
+  return result;
+};
+
 var reverseWords2 = function (s) {
   return s.trim().split(/\s+/).reverse().join(' ');
+}
+var reverseWords3 = function (s) {
+
+  let wordArr = [];
+  let word = "";
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] !== " ") {
+      word += s[i];
+    } else {
+      if (word.length > 0) {
+        wordArr.unshift(word);
+        word = "";
+      }
+    }
+  }
+  if (word.length > 0) {
+    wordArr.unshift(word);
+  }
+  return wordArr.join(' ');
+}
+
+var reverseWords4 = function (s) {
+  let wordArr = [];
+  let word = "";
+
+  for (let i = s.length - 1; i >= 0; i--) {
+    if (s[i] !== " ") {
+      word += s[i];
+    } else {
+      if (word.length > 0) {
+        wordArr.push(word);
+        word = "";
+      }
+    }
+  }
+  if (word.length > 0) {
+    wordArr.push(word);
+  }
+  return wordArr.map(word => word.split('').reverse().join('')).join(' ');
+}
+
+var reverseWords5 = function (s) {
+  s = s.trim() + " ";
+  let wordArr = [];
+  let word = "";
+
+  for (let ch of s) {
+    if (ch !== " ") {
+      c
+      word += ch;
+    } else if (word.length) {
+      wordArr.unshift(word);
+      word = "";
+    }
+  }
+  return wordArr.join(' ');
 }

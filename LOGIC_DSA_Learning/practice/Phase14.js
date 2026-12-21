@@ -21,3 +21,25 @@ var minAddToMakeValid = function (s) {
   }
   return openCount + needBracketCount; // we return the sum of openCount and needBracketCount to get the total number of brackets we need to add
 }
+
+//! Leetcode 151. Reverse Words in a String
+var reverseWords = function (s) {
+  s = s.trim();
+  let words = s.split(/\s+/);
+  // string looks like - "the sky is blue" => ["the", "sky", "is", "blue"]
+  let left = 0, right = s.length - 1;
+
+  while (left <= right) {
+    // [words[left], words[right]] = [words[right], words[left]];
+    let temp = words[left];
+    words[left] = words[right];
+    words[right] = temp;
+    left++;
+    right--;
+  }
+  return words.join(' ');
+}
+
+var reverseWords2 = function (s) {
+  return s.trim().split(/\s+/).reverse().join(' ');
+}

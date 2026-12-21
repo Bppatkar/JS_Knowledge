@@ -27,7 +27,7 @@ var reverseWords = function (s) {
   s = s.trim();
   let words = s.split(/\s+/);
   // string looks like - "the sky is blue" => ["the", "sky", "is", "blue"]
-  let left = 0, right = s.length - 1;
+  let left = 0, right = words.length - 1;
 
   while (left <= right) {
     // [words[left], words[right]] = [words[right], words[left]];

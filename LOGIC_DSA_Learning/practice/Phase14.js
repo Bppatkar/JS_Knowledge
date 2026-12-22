@@ -207,3 +207,38 @@ var decodeString = function (s) {
   }
   return recursive();
 }
+
+//! Leetcode 38. Count and say
+var countAndSay = function (n) {
+  let result = '1';
+  if (n === 1) return result;
+
+  for (let i = 0; i < n - 1; i++) {
+    // ye loop n-1 times chalega according to question
+
+    let tempStr = ''; // yaha isiliye le rhe taki har bar reset ho jaye
+
+    // start with first digit
+    let firstOrPrevDigit = result[0];
+    let sameDigitCount = 1;
+
+    // j = 1 se suru kr rhe hai, because result[0] already started to track
+    for (let j = 1; j < result.length; j++) {
+      if (result[j] === firstOrPrevDigit) {
+        // it means same digit
+        sameDigitCount++;
+      } else {
+        // diff digit h
+        tempStr = tempStr + sameDigitCount + firstOrPrevDigit;
+
+        // new group start
+        firstOrPrevDigit = result[j];
+        sameDigitCount = 1;
+      }
+    }
+    tempStr = tempStr + sameDigitCount + firstOrPrevDigit;
+    result = tempStr;
+  }
+
+  return result;
+}

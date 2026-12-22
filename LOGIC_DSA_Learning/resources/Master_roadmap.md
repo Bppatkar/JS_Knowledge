@@ -3178,6 +3178,7 @@ Follow path
 - **LC 151 - Reverse Words in a String** ✅
 - **LC 1781 - Sum of Beauty of All Substrings** ✅
 - **LC 394 - Decode String** ✅
+- **LC 38 - Count and Say** ✅
 
 [⬆️ Back to Index](#top)
 

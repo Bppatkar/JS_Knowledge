@@ -164,3 +164,46 @@ var beautySum = function (s) {
   }
   return breautySum;
 }
+
+//! Leetcode 394. Decode String
+var decodeString = function (s) {
+  // hame yaha pr nested example diye hue hai, example 2 - 3[a2[c]] -> 3[acc] -> 3 times acc ==> accaccacc
+  //! "Whenever we have nested something - think about Recursion"
+  // in nested one we have to solve the inner most nested one first
+  // we go deeply in nested one with recursion ok
+  // when we see a '[' opening bracket , we have go more deeply and solve it 
+  // ch has 4 choice, a number, a alphabet, a opening bracket '[' and closing bracket ']'
+
+  // when we see number 12c like this, so dont take only 1, it is twelve 12
+  // when we get alphabet , means we can directly add to the answer
+  // when we see '[' means - start recursion
+  // when we see ']' means return the answer/result
+
+
+  let i = 0;
+
+  const recursive = () => {
+    let num = 0;
+    let result = '';
+
+    while (i < s.length) {
+      if (s[i] >= '0' && s[i] <= '9') {
+        num = num * 10 + Number(s[i]);
+      } else if (s[i] >= 'a' && s[i] <= 'z') {
+        result += s[i]
+      } else if (s[i] === '[') {
+        i++;
+        let inner = recursive(); //next character se recursion
+        result += inner.repeat(num);
+        num = 0; // reseting num
+        continue; //neeche wale i++ ko skip karne ke liye
+      } else {
+        i++;
+        return result;
+      }
+      i++;
+    }
+    return result;
+  }
+  return recursive();
+}

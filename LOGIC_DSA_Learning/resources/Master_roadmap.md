@@ -3176,7 +3176,8 @@ Follow path
 - **LC 887 - Super Egg Drop** ✅
 - **LC 921 - Minimum Add to Make Parentheses Valid** ✅
 - **LC 151 - Reverse Words in a String** ✅
-- ** LC 1781 - Sum of Beauty of All Substrings** ✅
+- **LC 1781 - Sum of Beauty of All Substrings** ✅
+- **LC 394 - Decode String** ✅
 
 [⬆️ Back to Index](#top)
 

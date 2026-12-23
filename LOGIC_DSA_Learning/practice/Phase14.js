@@ -124,7 +124,6 @@ var reverseWords5 = function (s) {
 
   for (let ch of s) {
     if (ch !== " ") {
-      c
       word += ch;
     } else if (word.length) {
       wordArr.unshift(word);
@@ -232,8 +231,8 @@ var countAndSay = function (n) {
         tempStr = tempStr + sameDigitCount + firstOrPrevDigit;
 
         // new group start
-        firstOrPrevDigit = result[j];
-        sameDigitCount = 1;
+        firstOrPrevDigit = result[j]; // tracking what prevDigit was
+        sameDigitCount = 1; // reset
       }
     }
     tempStr = tempStr + sameDigitCount + firstOrPrevDigit;
@@ -242,3 +241,145 @@ var countAndSay = function (n) {
 
   return result;
 }
+
+//! Leetcode 767. Reorganize String
+var reorganizeString = function (s) {
+  // Use a frequency map and a max priority queue.
+  // Always use the character with the highest remaining frequency.
+
+  const freqMap = {};
+  for (const ch of s) {
+    freqMap[ch] = (freqMap[ch] || 0) + 1;
+  }
+
+  const pq = new MaxPriorityQueueusingHeap();
+
+  for (const ch in freqMap) {
+    pq.enqueue(ch, freqMap[ch]);
+  }
+
+  let result = "";
+  let previous = null;
+
+  while (pq.heap.length > 0) {
+    const current = pq.dequeue();
+
+    result += current.val;
+    current.priority--;
+
+    if (previous !== null && previous.priority > 0) {
+      pq.enqueue(previous.val, previous.priority);
+    }
+
+    previous = current;
+  }
+  // Agar saare characters use nahi hue (kuch previous mein bacha reh gaya),
+  // toh reorganize karna possible nahi hai.
+  if (result.length !== s.length) return "";
+
+  for (let i = 1; i < result.length; i++) {
+    if (result[i] === result[i - 1]) return "";
+  }
+
+  return result;
+}
+
+class MaxPriorityQueueusingHeap {
+  constructor() {
+    this.heap = [];
+  }
+
+  swap(i, j) {
+    [this.heap[i], this.heap[j]] = [this.heap[j], this.heap[i]];
+  }
+
+  enqueue(val, priority) {
+    this.heap.push({ val, priority });
+    this.heapifyUp(this.heap.length - 1);
+  }
+
+  heapifyUp(idx) {
+    while (idx > 0) {
+      const parentIdx = Math.floor((idx - 1) / 2);
+      if (this.heap[idx].priority <= this.heap[parentIdx].priority) break;
+      this.swap(idx, parentIdx);
+      idx = parentIdx;
+    }
+  }
+
+  dequeue() {
+    if (this.heap.length === 0) return null;
+    if (this.heap.length === 1) return this.heap.pop();
+
+    const max = this.heap[0];
+    this.heap[0] = this.heap.pop();
+    this.heapifyDown(0);
+    return max;
+  }
+
+  heapifyDown(idx) {
+    const heapLength = this.heap.length;
+
+    while (true) {
+      const left = 2 * idx + 1;
+      const right = 2 * idx + 2;
+      let largest = idx;
+
+      if (left < heapLength && this.heap[left].priority > this.heap[largest].priority) {
+        largest = left;
+      }
+      if (right < heapLength && this.heap[right].priority > this.heap[largest].priority) {
+        largest = right;
+      }
+      if (largest === idx) break;
+      this.swap(idx, largest);
+      idx = largest;
+    }
+  }
+}
+
+//! Odd/Even Way to solve the problem
+// create freqArr
+// fill the even index first and then odd index
+// like we found a:4 so we fill even index first, a _ a _ a _ a _
+// means at every even index we fill a, then we fill odd index with next char
+// like a:4 and b:3, so we fill even index first with a, then odd index with b
+// a_a_a_a_b if our string is end we start from 0th index and fill the remaining char like- ababa_a_b looks like this, so we fill the remaining char in the empty index
+// simply means - fill the remaining element at remaining even index and then odd index, if we still have remaining char then we fill the remaining char in the empty index
+// One special case- if we given n=10 ok, and our freqArr has a elem which has freq > n/2, then we cannot fill the char in the string, so we return empty string
+var reorganizeString1 = function (s) {
+  let n = s.length;
+  let freqArr = {};
+  let maxFreq = 0;
+
+  for (let ch of s) {
+    freqArr[ch] = (freqArr[ch] || 0) + 1;
+    maxFreq = Math.max(maxFreq, freqArr[ch]);
+  }
+
+  if (maxFreq > Math.ceil(n / 2)) return ""; // means agar koi char ka freq > n/2, then we cannot fill the char in the string, so we return empty string
+
+  // now we fill the char in the string, we fill the even index first and then odd index
+  let result = new Array(n);
+
+  // sorting the freqArr in descending order, so that we can fill the char with highest freq first
+  let chars = Object.keys(freqArr).sort((a, b) => freqArr[b] - freqArr[a]);
+
+  let i = 0;
+  for (let ch of chars) {
+    let count = freqArr[ch];
+    while (count > 0) {
+      if (i >= n) { i = 1; } // if we reach the end of the string, we start from 1st index
+      result[i] = ch;
+      count--;
+      i += 2;
+    }
+  }
+  return result.join('');
+}
+
+//! Leetcode 686. Repeated String Match
+//! Rabin Karp Algorithm ⭐ [IMP]
+var repeatedStringMatch = function (a, b) { }
+
+

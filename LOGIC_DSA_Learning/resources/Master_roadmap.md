@@ -3179,6 +3179,8 @@ Follow path
 - **LC 1781 - Sum of Beauty of All Substrings** ✅
 - **LC 394 - Decode String** ✅
 - **LC 38 - Count and Say** ✅
+- **LC 767 - Reorganize String** ✅
+- **LC 686 - Repeated String Match** ✅
 
 [⬆️ Back to Index](#top)
 

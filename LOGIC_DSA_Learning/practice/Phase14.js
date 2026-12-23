@@ -337,6 +337,7 @@ class MaxPriorityQueueusingHeap {
     }
   }
 }
+//==============================================
 
 //! Odd/Even Way to solve the problem
 // create freqArr
@@ -379,7 +380,234 @@ var reorganizeString1 = function (s) {
 }
 
 //! Leetcode 686. Repeated String Match
+//* Brute Force solution
+var repeatedStringMatch1 = function (a, b) {
+  let count = 1;
+  let repeatedStr = a;
+
+  while (repeatedStr.length < b.length) {
+    repeatedStr += a;
+    ++count;
+  }
+
+  if (repeatedStr.includes(b)) return count;
+
+  // handling the case where b is not fully contained in repeatedStr, but can be contained if we add one more a
+  repeatedStr += a;
+  count++;
+
+  if (repeatedStr.includes(b)) return count;
+
+  return -1;
+}
+
+//==============================================
+
+//! solution using KMP Algorithm
+function calculateLPS(subStr) {
+  // creating empty array of subStr length filled with 0
+  let lpsArr = new Array(subStr.length).fill(0);
+  let i = 1, j = 0;
+
+  // j i 
+  // a a b a a a c
+  // 0 1 0 1 2 2 0
+
+  while (i < subStr.length) {
+    if (subStr[i] === subStr[j]) {
+      // if character matches
+      lpsArr[i] = j + 1;
+      i++; j++;
+    } else {
+      // if not matched we move ,i
+      // make sure that if anything is mismatch we move back j to its previous matched index/ prefix
+      if (j !== 0) {
+        j = lpsArr[j - 1];
+      } else {
+        i++;
+      }
+    }
+  }
+  return lpsArr;
+}
+
+// LPS bahar se pass kr rhe hai, jisse bar bar calculate na karna pade
+const searchStringInString = (str, subStr, lpsArr) => {
+
+  // we put one pointer on str and one on subStr, and check
+  // both start with 0 index because we compare from start point
+  let i = 0, j = 0;
+  while (i < str.length) {
+    if (str[i] === subStr[j]) {
+      // if matched so we only move i and j
+      i++; j++;
+    } else {
+      // if not matched so we only move i because its has long length and
+      // making sure the same thing we do in lpsCalculateTable 
+      // if mismatch so we move back j
+      if (j !== 0) {
+        j = lpsArr[j - 1];
+      } else {
+        i++;
+      }
+    }
+    // if our j is reached the subStr length means everything matches
+    if (j === subStr.length) return true;
+  }
+  return false;
+}
+
+const repeatedStringMatch = (a, b) => {
+  // 1. Calculate the LPS array for string b , but only for 1 time, because we can use it for all the repeated string of a
+  const lpsArr = calculateLPS(b);
+
+  let repeatedStr = a;
+  let count = 1;
+
+  // 2. jab tak repeatedStr ki length b.length+a.length se choti hai, tab tak hum repeatedStr ko a se repeat karte rahenge
+  //  (Isse aage jaane par b kabhi match nahi kar sakta agar pehle nahi kiya)
+
+  while (repeatedStr.length < b.length + a.length) {
+    if (searchStringInString(repeatedStr, b, lpsArr)) {
+      return count;
+    }
+    repeatedStr += a;
+    count++;
+  }
+
+  // 3. agar abhi bhi match nahi hua, to ek aur baar repeat karenge, kyunki b ka start a ke end me ho sakta hai [one last time check because condition upar while loop mein < this , na ki <=]
+  if (searchStringInString(repeatedStr, b, lpsArr)) {
+    return count;
+  }
+
+  return -1;
+}
+
+//==============================================
+// same question with Rabin Karp Algorithm
 //! Rabin Karp Algorithm ⭐ [IMP]
-var repeatedStringMatch = function (a, b) { }
+
+/*
+ * Rabin-Karp kya hai?
+ *
+ * Rabin-Karp ek string matching algorithm hai jo hashing (specifically Rolling Hash) ka use karke text mein pattern dhoondhta hai. Iska main idea simple hai:-
+ 
+ *  har character ko baar-baar compare karne ke bajaye, pattern aur  text ke substrings ko ek numeric value (hash) mein convert kar dete hain.
+ * Agar dono hash match hote hain, tabhi actual characters check kiye jaate hain, kyunki hash collision ho sakta hai.
+ *
+ ! Rabin-Karp kaise kaam karta hai?
+ *
+ * 1. Pattern ka hash calculate karte hain.
+ * 2. Text ke pattern jitne length wale pehle substring ka hash calculate
+ *    karte hain.
+ * 3. Dono hash compare karte hain. Hash match hone par actual substring aur
+ *    pattern ko compare karke match confirm karte hain.
+ * 
+ ! Spurious Hits - it means false alarm, jab hash match ho jaata hai lekin actual substring aur pattern match nahi karte. for ex. text is "abd" and its hash is 1+2+4 =7, and pattern is "adbdabda", hum first rolling hash mein text length ka substring 'adb' check krege to hash aayega 7, so hash match ho jaayega, lekin actual substring 'adb' aur pattern 'abd' match nahi karte. Isliye actual characters ko bhi check karna zaroori hai.
+ ? For getting less Suprious Hits, we can use a better hash function like polynomial rolling hash or double hashing. like we can create "abc" as (10^0+1) + (10^1+2) + (10^2+3) = 321, and "acb" as (10^0+1) + (10^1+3) + (10^2+2) = 231, so hash will be different for both strings.
+
+* LARGER THE BASE , LESSER THE SPURIOUS HITS
+
+ ! There is multiple ways to implement better hash function, but we will use simple hash function for now.
+
+ ? Now the problem is a-z is 26 character and A-Z is also 26, so we dont use 26 as a base or 10 as a base like we do above (10^0+1) + (10^1+2) + (10^2+3) = 321, In computer science, we use 256 as a base for hashing because it covers all ASCII characters and Rabin Karp Method suggested this. So we can use 256 as a base for our hash function.
+
+ ! right now, our question is having only small letters, so we can use 26 as a base for our hash function. But if we want to make it more generic, we can use 256 as a base for our hash function.
+
+ ? There is also a concept of Mod - 1e9+7, because if we do (256^0+1) + (256^1+2) + (256^2+3) so calcuation is huge thats why we use mod 1e9+7
+ ? which is used so, our number does not exceed the limit of inteagers in our programming languages
+
+ * 4. Window ko ek character aage slide karte hain. Rolling Hash ki madad se
+ *    purana hash efficiently update hota hai: pehla character remove aur
+ *    naya character add kar dete hain.
+ ? like "abc" h hamare pass to 1+2+3=6, and we want to slide the window to "bcd", so we remove 'a' and add 'd', so new hash will be 2+3+4=9, so we can calculate new hash as oldHash - oldChar + newChar = 6 - 1 + 4 = 9, so we can calculate new hash in O(1) time.
+
+ * 5. Ye process poore text mein repeat hota hai.
+ *
+ * Average time complexity O(N + M) aur worst case O(N * M) hoti hai, jab
+ * bahut saare hash collisions ho jaate hain. Space complexity O(1) hoti hai
+ * agar ek hi pattern search kar rahe hon.
+ */
+var repeatedStringMatch2 = function (a, b) {
+  let count = 1;
+  let repeatedStr = a;
+
+  while (repeatedStr.length < b.length) {
+    repeatedStr += a;
+    ++count;
+  }
+
+  if (rabinKarp(repeatedStr, b)) return count;
+
+  repeatedStr += a;
+  count++;
+
+  if (rabinKarp(repeatedStr, b)) return count;
+
+  return -1;
+}
+
+// search pattern in text using Rabin Karp Algorithm
+function rabinKarp(text, pattern) {
+  let base = 256; // base for hashing
+  let mod = 1e9 + 7; // mod for hashing to avoid overflow
+
+  let patternHash = 0;
+  let windowHash = 0;
+
+  // calculate the hash of pattern and first window of text
+  for (let i = 0; i < pattern.length; i++) {
+    patternHash = (base * patternHash + pattern.charCodeAt(i)) % mod;
+    windowHash = (base * windowHash + text.charCodeAt(i)) % mod;
+  }
+
+  // we calculate the power of base to the length of pattern - 1, which is used to remove the leftmost character from the hash
+  let power = 1;
+  for (let i = 0; i < pattern.length - 1; i++) {
+    power = (power * base) % mod;
+  }
+
+  // run a loop to slide the window over text and check matches of patternHash and windowHash 
+  for (let i = 0; i <= text.length - pattern.length; i++) {
+    // check if the hash values match
+    if (patternHash === windowHash) {
+      // if hash values match, check if the actual strings match
+      if (text.slice(i, i + pattern.length) === pattern) {
+        return true; // pattern found
+      }
+    }
+    // slide the window by removing the leftmost character and adding the next character
+    windowHash = windowHash - (power * text.charCodeAt(i)) % mod;
+
+    if (windowHash < 0) {
+      windowHash += mod; // ensure windowHash is non-negative
+    }
+
+    // adding the next character to the hash
+    windowHash = (windowHash * base + text.charCodeAt(i + pattern.length)) % mod;
+  }
+  return false; // pattern not found
+}
+
+//!Rabin-Karp vs KMP (Knuth-Morris-Pratt)
+/*
+ * Dono algorithms text mein pattern dhoondhte hain, lekin unka tareeka alag hai:
+ *
+ * | Feature       | Rabin-Karp                         | KMP                                |
+ * |---------------|------------------------------------|------------------------------------|
+ * | Core concept  | Rolling hash                       | Prefix-suffix / LPS array          |
+ * | Worst-case    | O(N * M), hash collisions ke saath | O(N + M), guaranteed linear time   |
+ * | Average time  | O(N + M)                           | O(N + M)                           |
+ * | Extra space   | O(1) for a single pattern          | O(M) for the LPS array             |
+ * | Best use case | Multiple patterns, plagiarism ya   | Single pattern with strict         |
+ * |               | 2D pattern matching                | worst-case guarantee               |
+ *
+ ! Summary — kab kya use karein?
+ * 
+ * Multiple patterns, plagiarism detection, ya 2D matching ke liye Rabin-Karp.
+ * Ek pattern ko strict worst-case guarantee ke saath dhoondhne ke liye KMP.
+ * (N = text ki length, M = pattern ki length.)
+ */
+
 
 

@@ -3613,12 +3613,9 @@ Phase 12 — Advanced Data Structures [Trie]
 
 - 3/3 representative problems ✅
 
-## Next
+## Phase 13 - Advanced Array [DP] ✅
 
-```text
-Phase 13 - Advanced Array [DP] ⏳ RUNNING
-Phase 14 - Advanced String ⏳ RUNNING
-```
+## Phase 14 - Advanced String ⏳ RUNNING
 
 [⬆️ Back to Index](#top)
 
@@ -3654,7 +3651,7 @@ COMPLETED / LOCKED:
 - Phase 9  — Greedy (15 problems)
 - Phase 10 — Dynamic Programming (17 problems)
 - Phase 11 — Graphs (8 problems)
-- Phase 12 — Advanced Data Structures {Trie} (3 problems)
+- Phase 12 — Advanced Data Structures {Trie} (14 problems)
 
 CURRENT ACTIVE PHASE:
 - Dynamic Programming and Array (Advanced)
@@ -3779,8 +3776,8 @@ PHASE 9  — Greedy  (15 problems) ✅
 PHASE 10 — Dynamic Programming (17 problems) ✅
 PHASE 11 — Graphs  (8 problems) ✅
 PHASE 12 — Advanced Data Structures - Trie ✅
-PHASE 13 - DP & Array (advanced) - ⏳ ← Current
-PHASE 14 - String (advanced) - Next
+PHASE 13 - DP & Array (advanced) - ✅
+PHASE 14 - String (advanced) - ✅
 ```
 
 **Ordering principle now enforced:**

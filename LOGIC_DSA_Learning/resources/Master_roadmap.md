@@ -3653,11 +3653,6 @@ COMPLETED / LOCKED:
 - Phase 11 — Graphs (8 problems)
 - Phase 12 — Advanced Data Structures {Trie} (14 problems)
 
-CURRENT ACTIVE PHASE:
-- Dynamic Programming and Array (Advanced)
-
-NEXT AFTER CURRENT:
-- String (Advanced)
 
 IMPORTANT ORDERING NOTE:
 Recursion & Backtracking is Phase 6 because Trees, Heap, Greedy,

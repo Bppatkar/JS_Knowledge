@@ -1,10 +1,9 @@
-#include <stdio.h>
+//! Write a C program to print "Welcome" on the screen.
 
-int main(void)
+#include <stdio.h>
+int main()
 {
-    int x;
-    printf("Enter a number: ");
-    scanf("%d", &x);
-    printf("You entered: %d\n", x);
-    return 0;
-} 
+    printf("Welcome");
+}
+
+// ======================================
